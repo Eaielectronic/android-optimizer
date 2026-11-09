@@ -54,3 +54,15 @@ native-gl-engine/build/*
 !native-gl-engine/build/libs/
 native-gl-engine/build/libs/*
 !native-gl-engine/build/libs/*.jar
+
+### Stray local files ###
+debug.log
+"debug (2).log"
+t.txt
+scratch/
+/net/
+patch_screen.py
+update_lang.py
+generate_lang.py
+test_reflection.java
+native-gl-engine/src/main/cpp/*.o
