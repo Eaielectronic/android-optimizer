@@ -78,12 +78,6 @@ public class MemoryWatchdog {
                 CreateCacheCleanupHandler.forceCacheCleanup();
                 TextureCacheEvictor.forceEvict();
                 
-                // Éviction des modèles 3D pour libérer de la heap Java
-                fr.eaielectronic.androidopt.memory.models.ModelLifecycleManager.INSTANCE.runEvictionCycle(
-                    fr.eaielectronic.androidopt.memory.models.ModelEvictionPolicy.INSTANCE.getTrackedModelCount(),
-                    (float) (ratio * 100)
-                );
-                
                 // Libération de la mémoire native via jemalloc mallopt(M_PURGE)
                 fr.eaielectronic.androidopt.memory.NativeEngineBridge.purgeNativeMemory();
                 
@@ -103,12 +97,6 @@ public class MemoryWatchdog {
                 
                 CreateCacheCleanupHandler.forceCacheCleanup();
                 TextureCacheEvictor.forceEvict();
-                
-                // Éviction des modèles 3D pour libérer de la heap Java
-                fr.eaielectronic.androidopt.memory.models.ModelLifecycleManager.INSTANCE.runEvictionCycle(
-                    fr.eaielectronic.androidopt.memory.models.ModelEvictionPolicy.INSTANCE.getTrackedModelCount(),
-                    (float) (ratio * 100)
-                );
                 
                 // Libération de la mémoire native via jemalloc mallopt(M_PURGE)
                 fr.eaielectronic.androidopt.memory.NativeEngineBridge.purgeNativeMemory();

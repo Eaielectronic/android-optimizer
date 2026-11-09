@@ -35,7 +35,6 @@
   "androidopt.config.fluid_render_culler": "Create-Flüssigkeiten (>12 Blöcke)",
   "androidopt.config.goggle_overlays": "Goggle-Overlays (>8 Blöcke)",
   "androidopt.config.kinetic_network_skip": "Kinetisches Netzwerk (solo)",
-  "androidopt.config.create_render_fps": "Create-Render-FPS",
   "androidopt.config.chunk_rebuilds_per_frame": "Chunk-Rebuilds/Frame",
   "androidopt.config.ambient_sound_suppressor": "Umgebungsgeräusche AUS",
   "androidopt.config.weather_suppressor": "Wetter unterdrücken",
@@ -66,6 +65,5 @@
   "androidopt.config.thermal_critical": "Kritische Schwelle (°C)",
   "androidopt.config.lazy_jei": "Faule JEI-Suchindizierung",
   "androidopt.config.lazy_fonts": "Faule Unicode-Schriftseitenpaginierung",
-  "androidopt.config.model_eviction": "LRU-LFU 3D-Modellräumung",
   "androidopt.config.nbt_offheap": "Entfernte NBT-Off-Heap-Komp."
 }

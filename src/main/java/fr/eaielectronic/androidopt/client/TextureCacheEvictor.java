@@ -25,12 +25,9 @@ public class TextureCacheEvictor {
     private static int ticks = 0;
 
     private static final String[] EVICTABLE_PREFIXES = {
-        "textures/painting/",       // tableaux décoratifs
-        "textures/map/",            // textures de cartes
-        "textures/misc/",           // divers (vignette, etc.)
-        "textures/gui/presets/",    // présets de création de monde
-        "textures/gui/title/",      // écran titre
-        "textures/gui/demo/",       // mode démo
+        "textures/gui/presets/",
+        "textures/gui/title/",
+        "textures/gui/demo/",     
     };
 
     private static Field byPathField    = null;

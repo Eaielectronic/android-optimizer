@@ -71,7 +71,7 @@ public class OptConfigScreen extends Screen {
 
         if (currentPage != Page.HOME) {
             addBtn(this.width / 2 - 75, this.height - 28, 150, BTN_H,
-                "◀ Retour", b -> { currentPage = Page.HOME; init(); });
+                tr("androidopt.ui.back"), b -> { currentPage = Page.HOME; init(); });
         } else {
             addRenderableWidget(Button.builder(CommonComponents.GUI_DONE,
                 b -> { saveAndClose(); })
@@ -104,7 +104,7 @@ public class OptConfigScreen extends Screen {
 
     private void buildHome() {
         // Bouton Documentation (en haut à droite)
-        addBtn(this.width - 110, 8, 100, 20, "Docs", b -> { currentPage = Page.DOC; init(); });
+        addBtn(this.width - 110, 8, 100, 20, tr("androidopt.ui.docs"), b -> { currentPage = Page.DOC; init(); });
 
         int cx = this.width / 2;
         int y  = 34;
@@ -116,7 +116,7 @@ public class OptConfigScreen extends Screen {
         y += gap;
 
         int pw = bw * 2 + 8;
-        addBtn(cx - pw / 2, y, pw, bh, "§cMax FPS (désactive RAM/Create lourds)", b -> {
+        addBtn(cx - pw / 2, y, pw, bh, tr("androidopt.ui.max_fps"), b -> {
             setPending(OptConfig.MEMORY_WATCHDOG, false);
             setPending(OptConfig.TEXTURE_CACHE_EVICTOR, false);
             setPending(OptConfig.SECTION_BUFFER_LIMIT, false);
@@ -129,13 +129,12 @@ public class OptConfigScreen extends Screen {
             setPending(OptConfig.TICK_SKIP_DISTANCE, 12);
             setPending(OptConfig.RENDER_DISTANCE, 4);
             setPending(OptConfig.CHUNK_REBUILDS_PER_FRAME, 1);
-            setPending(OptConfig.CREATE_RENDER_FPS, 10);
-            b.setMessage(Component.literal("§a✓ Preset Max FPS appliqué !"));
+            b.setMessage(Component.literal(tr("androidopt.ui.max_fps_done")));
             init();
         });
         y += gap;
 
-        addBtn(cx - pw / 2, y, pw, bh, "§aTout activer (recommandé)", b -> {
+        addBtn(cx - pw / 2, y, pw, bh, tr("androidopt.ui.enable_all"), b -> {
             setPending(OptConfig.RENDER_OPTS, true);
             setPending(OptConfig.DISABLE_CLOUDS, true);
             setPending(OptConfig.DISABLE_AMBIENT_OCCLUSION, true);
@@ -165,11 +164,10 @@ public class OptConfigScreen extends Screen {
             setPending(OptConfig.TICK_SKIP_DISTANCE, 24);
             setPending(OptConfig.RENDER_DISTANCE, 6);
             setPending(OptConfig.CHUNK_REBUILDS_PER_FRAME, 1);
-            setPending(OptConfig.CREATE_RENDER_FPS, 20);
             setPending(OptConfig.TEXTURE_DOWNSCALE_ENABLED, true);
             setPending(OptConfig.CONTRAPTION_MEMORY_CLEANUP, true);
             setPending(OptConfig.SABLE_UDP_FIX, true);
-            b.setMessage(Component.literal("§a✓ Tout activé !"));
+            b.setMessage(Component.literal(tr("androidopt.ui.enable_all_done")));
             init();
         });
         y += gap + 4;
@@ -184,7 +182,7 @@ public class OptConfigScreen extends Screen {
         Button createBtn = addPageBtn("androidopt.page.create", Page.CREATE, lx, y, bw, bh);
         if (!net.neoforged.fml.ModList.get().isLoaded("create")) {
             createBtn.active = false;
-            createBtn.setMessage(Component.literal("§7Create (Non installé)"));
+            createBtn.setMessage(Component.literal(tr("androidopt.ui.create_missing")));
         }
         addPageBtn("androidopt.page.sound",            Page.SOUND,  rx, y, bw, bh);
         y += gap;
@@ -195,16 +193,16 @@ public class OptConfigScreen extends Screen {
         addPageBtn("androidopt.page.thermal",  Page.THERMAL,rx, y, bw, bh);
         y += gap;
         if (net.neoforged.fml.ModList.get().isLoaded("nativeglengine")) {
-            addPageBtn("NativeGL Engine", Page.NATIVEGL, cx - bw / 2, y, bw, bh);
+            addPageBtn("androidopt.page.native", Page.NATIVEGL, cx - bw / 2, y, bw, bh);
         }
         y += gap + 2;
 
         // Résumé
-        String state = OptConfig.isActive() ? "§aOptimisations ACTIVES" : "§7INACTIF — forceEnable=false";
+        String state = OptConfig.isActive() ? tr("androidopt.ui.active") : tr("androidopt.ui.inactive");
         label(cx, y, state);
         SocProfile soc = SocDetector.DETECTED_PROFILE;
         String socColor = SocDetector.detectionSucceeded ? "§a" : "§e";
-        label(cx, y + 10, "§7SoC : " + socColor + soc.name);
+        label(cx, y + 10, tr("androidopt.ui.soc", socColor + soc.name));
     }
 
 
@@ -228,7 +226,7 @@ public class OptConfigScreen extends Screen {
         addIntSlider("androidopt.config.mipmap_levels", OptConfig.MIPMAP_LEVELS,
             0, 4, rx, y+GAP*4, BTN_W, BTN_H);
 
-        label(cx, y+GAP*6+4, "§7Frame budget : " + FrameBudgetManager.getBudgetLevelDisplay());
+        label(cx, y+GAP*6+4, tr("androidopt.ui.frame_budget", FrameBudgetManager.getBudgetLevelDisplay()));
     }
 
 
@@ -243,12 +241,10 @@ public class OptConfigScreen extends Screen {
                               "androidopt.config.ponder_cache_clear",  OptConfig.PONDER_CACHE_CLEAR);
         row(lx, rx, y+GAP*2, "androidopt.config.texture_downscale", OptConfig.TEXTURE_DOWNSCALE_ENABLED,
                               "androidopt.config.lazy_jei",        OptConfig.LAZY_JEI_INDEX);
-        row(lx, rx, y+GAP*3, "androidopt.config.lazy_fonts",       OptConfig.LAZY_FONTS,
-                              "androidopt.config.model_eviction",   OptConfig.MODEL_EVICTION);
-        
-        addToggle("androidopt.config.nbt_offheap", OptConfig.NBT_OFFHEAP, lx, y+GAP*4, BTN_W, BTN_H);
+        addToggle("androidopt.config.lazy_fonts", OptConfig.LAZY_FONTS, lx, y+GAP*3, BTN_W, BTN_H);
+        addToggle("androidopt.config.nbt_offheap", OptConfig.NBT_OFFHEAP, rx, y+GAP*3, BTN_W, BTN_H);
         addIntSlider("androidopt.config.max_total_ram", OptConfig.MAX_TOTAL_RAM_MB,
-            1500, 4096, rx, y+GAP*4, BTN_W, BTN_H);
+            1500, 4096, cx - BTN_W / 2, y+GAP*4, BTN_W, BTN_H);
 
         addIntSlider("androidopt.config.gc_threshold", OptConfig.GC_THRESHOLD_PERCENT,
             50, 95, lx, y+GAP*5, BTN_W, BTN_H);
@@ -263,8 +259,8 @@ public class OptConfigScreen extends Screen {
         double ratio = (double) usedMB / maxMB;
         String heapColor = ratio < 0.7 ? "§a" : ratio < 0.85 ? "§e" : "§c";
 
-        label(cx, y+GAP*6+4,  "§7Heap : " + heapColor + usedMB + "§f/" + maxMB + " Mo");
-        label(cx, y+GAP*6+16, "§7Xmx safe max : " + safeXmx + " Mo");
+        label(cx, y+GAP*6+4,  tr("androidopt.ui.heap", heapColor + usedMB + "§f/" + maxMB + " MB"));
+        label(cx, y+GAP*6+16, tr("androidopt.ui.xmx_safe", String.valueOf(safeXmx)));
     }
 
 
@@ -284,10 +280,8 @@ public class OptConfigScreen extends Screen {
         addToggle("androidopt.config.contraption_cleanup", OptConfig.CONTRAPTION_MEMORY_CLEANUP, cx - BTN_W / 2, y+GAP*4, BTN_W, BTN_H);
 
         // Sliders — distances et FPS
-        addIntSlider("androidopt.config.create_render_fps", OptConfig.CREATE_RENDER_FPS,
-            1, 60, lx, y+GAP*5, BTN_W, BTN_H);
         addIntSlider("androidopt.config.chunk_rebuilds_per_frame", OptConfig.CHUNK_REBUILDS_PER_FRAME,
-            1, 16, rx, y+GAP*5, BTN_W, BTN_H);
+            1, 16, cx - BTN_W / 2, y+GAP*5, BTN_W, BTN_H);
         addIntSlider("androidopt.config.ber_cull_distance", OptConfig.BER_CULL_DISTANCE,
             4, 64, lx, y+GAP*6, BTN_W, BTN_H);
         addIntSlider("androidopt.config.fluid_cull_distance", OptConfig.FLUID_CULL_DISTANCE,
@@ -295,7 +289,7 @@ public class OptConfigScreen extends Screen {
         addIntSlider("androidopt.config.goggle_cull_distance", OptConfig.GOGGLE_CULL_DISTANCE,
             2, 32, cx - BTN_W / 2, y+GAP*7, BTN_W, BTN_H);
 
-        label(cx, y+GAP*8+4,  "§7BERs culled : §e" + CreateBerCuller.CULLED_POSITIONS.size());
+        label(cx, y+GAP*8+4,  tr("androidopt.ui.ber_culled", String.valueOf(CreateBerCuller.CULLED_POSITIONS.size())));
     }
 
 
@@ -307,12 +301,12 @@ public class OptConfigScreen extends Screen {
         row(lx, rx, y,       "androidopt.config.ambient_sound_suppressor",           OptConfig.AMBIENT_SOUND_SUPPRESSOR,
                               "androidopt.config.weather_suppressor",             OptConfig.WEATHER_SUPPRESSOR);
 
-        label(cx, y+GAP+4,   "§7Sons ambiants : cave sounds + pluie coupés");
-        label(cx, y+GAP+16,  "§7Musique réduite à 30% (si activé)");
-        label(cx, y+GAP+28,  "§7Skip total si volume système = 0 (Android)");
+        label(cx, y+GAP+4,   tr("androidopt.ui.sound_1"));
+        label(cx, y+GAP+16,  tr("androidopt.ui.sound_2"));
+        label(cx, y+GAP+28,  tr("androidopt.ui.sound_3"));
 
         boolean muted = AndroidVolumeDetector.isSystemMuted();
-        label(cx, y+GAP+44,  "§7Volume système : " + (muted ? "§cMUET" : "§aActif"));
+        label(cx, y+GAP+44,  tr("androidopt.ui.system_volume", muted ? tr("androidopt.ui.muted") : tr("androidopt.ui.on")));
     }
 
 
@@ -334,9 +328,9 @@ public class OptConfigScreen extends Screen {
         addIntSlider("androidopt.config.tick_skip_distance", OptConfig.TICK_SKIP_DISTANCE,
             8, 128, rx, y+GAP*3, BTN_W, BTN_H);
 
-        String mode = ServerModeDetector.isSolo() ? "§aSolo"
-                    : ServerModeDetector.isRemoteServer() ? "§eServeur distant" : "§7Inconnu";
-        label(cx, y+GAP*4+4, "§7Mode : " + mode);
+        String mode = ServerModeDetector.isSolo() ? tr("androidopt.ui.mode_solo")
+                    : ServerModeDetector.isRemoteServer() ? tr("androidopt.ui.mode_remote") : tr("androidopt.ui.mode_unknown");
+        label(cx, y+GAP*4+4, tr("androidopt.ui.mode", mode));
     }
 
 
@@ -348,25 +342,24 @@ public class OptConfigScreen extends Screen {
         SocProfile soc = SocDetector.DETECTED_PROFILE;
         boolean ok = SocDetector.detectionSucceeded;
 
-        label(cx, y,      "§6── Détection automatique ──");
-        label(cx, y+10,   "§7SoC brut : §f" + SocDetector.rawSocName);
-        label(cx, y+20,   "§7Profil : " + (ok ? "§a" : "§e") + soc.name);
-        label(cx, y+30,   "§7Cœurs : §a" + soc.bigCoreCount + "× " + soc.bigCoreName
-                        + " §7+ " + soc.littleCoreCount + "× " + soc.littleCoreName);
-        label(cx, y+40,   "§7Masque affinité : §e0x" + soc.bigCoresMask);
-        label(cx, y+50,   "§7Recommandé : §fRD=" + soc.renderDistance
-                        + "  GC=" + soc.gcThresholdPercent + "%");
+        label(cx, y,      tr("androidopt.ui.soc_auto"));
+        label(cx, y+10,   tr("androidopt.ui.soc_raw", SocDetector.rawSocName));
+        label(cx, y+20,   tr("androidopt.ui.soc_profile", (ok ? "§a" : "§e") + soc.name));
+        label(cx, y+30,   tr("androidopt.ui.soc_cores", soc.bigCoreCount + "× " + soc.bigCoreName
+                        + " §7+ " + soc.littleCoreCount + "× " + soc.littleCoreName));
+        label(cx, y+40,   tr("androidopt.ui.soc_mask", String.valueOf(soc.bigCoresMask)));
+        label(cx, y+50,   tr("androidopt.ui.soc_recommended", String.valueOf(soc.renderDistance), String.valueOf(soc.gcThresholdPercent)));
 
         addToggle("androidopt.config.auto_apply_soc_profile",
             OptConfig.AUTO_APPLY_SOC_PROFILE, cx - BTN_W / 2, y + 64, BTN_W, BTN_H);
 
-        addBtn(cx - 75, y + 88, 150, BTN_H, "§eAppliquer maintenant", b -> {
+        addBtn(cx - 75, y + 88, 150, BTN_H, tr("androidopt.ui.apply_now"), b -> {
             SocDetector.applyRecommendedSettings();
-            b.setMessage(Component.literal("§aAppliqué !"));
+            b.setMessage(Component.literal(tr("androidopt.ui.applied")));
         });
 
         // Liste des SoCs disponibles
-        label(cx, y + 114, "§6── Sélection manuelle ──");
+        label(cx, y + 114, tr("androidopt.ui.soc_manual"));
         int btnY = y + 126;
         int col  = 0;
         int rx   = cx + 4;
@@ -389,25 +382,22 @@ public class OptConfigScreen extends Screen {
         int cx = this.width / 2;
         int y = 44;
         
-        label(cx, y, "§6── Guide des Optimisations ──");
+        label(cx, y, tr("androidopt.ui.doc_title"));
         y += 16;
-        label(cx, y, "§eMax FPS vs Tout activer :");
-        label(cx, y + 10, "§7Max FPS désactive toutes les options gourmandes, idéal pour petits téléphones.");
+        label(cx, y, tr("androidopt.ui.doc_1_t"));
+        label(cx, y + 10, tr("androidopt.ui.doc_1"));
         y += 26;
-        label(cx, y, "§eDistances Cull (BER / Fluides / Goggles) :");
-        label(cx, y + 10, "§7Masque les éléments Create au-delà de la distance. Économise beaucoup de CPU/GPU.");
+        label(cx, y, tr("androidopt.ui.doc_2_t"));
+        label(cx, y + 10, tr("androidopt.ui.doc_2"));
         y += 26;
-        label(cx, y, "§eThrottle / Skip Tick :");
-        label(cx, y + 10, "§7Gèle les entités et stoppe les calculs des machines lointaines pour la RAM.");
+        label(cx, y, tr("androidopt.ui.doc_3_t"));
+        label(cx, y + 10, tr("androidopt.ui.doc_3"));
         y += 26;
-        label(cx, y, "§eCreate Render FPS :");
-        label(cx, y + 10, "§7Limite le framerate des animations de machines. 20 est fluide et très léger.");
+        label(cx, y, tr("androidopt.ui.doc_4_t"));
+        label(cx, y + 10, tr("androidopt.ui.doc_4"));
         y += 26;
-        label(cx, y, "§eChunk Rebuilds / Frame :");
-        label(cx, y + 10, "§7Limite le nombre de blocs mis à jour par image. Empêche les micro-freezes.");
-        y += 26;
-        label(cx, y, "§eWatchdog Mémoire :");
-        label(cx, y + 10, "§7Force le vidage de la RAM si elle dépasse le seuil critique (évite les crash OOM).");
+        label(cx, y, tr("androidopt.ui.doc_5_t"));
+        label(cx, y + 10, tr("androidopt.ui.doc_5"));
     }
 
 
@@ -422,7 +412,7 @@ public class OptConfigScreen extends Screen {
         addRenderableWidget(Button.builder(
             buildLabel(label, getPending(cfg)),
             b -> { boolean v = !getPending(cfg); setPending(cfg, v); b.setMessage(buildLabel(label, v)); }
-        ).bounds(x, y, w, h).build());
+        ).bounds(x, y, w, h).tooltip(tip(label)).build());
     }
 
     private Button addPageBtn(String key, Page page, int x, int y, int w, int h) {
@@ -439,7 +429,7 @@ public class OptConfigScreen extends Screen {
 
     private void addIntSlider(String key, ModConfigSpec.IntValue cfg,
                                int min, int max, int x, int y, int w, int h) {
-        addRenderableWidget(new net.minecraft.client.gui.components.AbstractSliderButton(
+        var slider = new net.minecraft.client.gui.components.AbstractSliderButton(
                 x, y, w, h, Component.empty(), 0.0) {
             
             private int pendingValue = getPending(cfg);
@@ -464,11 +454,22 @@ public class OptConfigScreen extends Screen {
                 super.onRelease(mouseX, mouseY);
                 setPending(cfg, pendingValue);
             }
-        });
+        };
+        slider.setTooltip(tip(key));
+        addRenderableWidget(slider);
     }
 
     private void label(int cx, int y, String text) {
         pendingLabels.add(new LabelEntry(cx, y, text));
+    }
+
+    private static String tr(String key, Object... args) {
+        return I18n.get(key, args);
+    }
+
+    private static net.minecraft.client.gui.components.Tooltip tip(String key) {
+        String k = key + ".tooltip";
+        return I18n.exists(k) ? net.minecraft.client.gui.components.Tooltip.create(Component.translatable(k)) : null;
     }
 
     private static Component buildLabel(String key, boolean value) {
@@ -487,7 +488,7 @@ public class OptConfigScreen extends Screen {
         addIntSlider("androidopt.config.thermal_critical", OptConfig.THERMAL_CRITICAL_TEMP,
             40, 99, rx, y+GAP*2, BTN_W, BTN_H);
 
-        label(cx, y+GAP*4, "§7Température actuelle : " + ThermalMonitor.getHudDisplay());
+        label(cx, y+GAP*4, tr("androidopt.ui.temperature", ThermalMonitor.getHudDisplay()));
     }
 
 
@@ -500,7 +501,7 @@ public class OptConfigScreen extends Screen {
                               "androidopt.config.debug_verbose_log",    OptConfig.DEBUG_VERBOSE_LOG);
         y += GAP;
 
-        label(cx, y, "§6── Affichage HUD ──");
+        label(cx, y, tr("androidopt.ui.hud_section"));
         y += 12;
 
         row(lx, rx, y,       "androidopt.config.hud_show_fps",                OptConfig.HUD_SHOW_FPS,
@@ -517,10 +518,10 @@ public class OptConfigScreen extends Screen {
         long usedMB = (rt.totalMemory() - rt.freeMemory()) / (1024*1024);
         long maxMB  = rt.maxMemory() / (1024*1024);
         int pct = (int) ((usedMB * 100) / maxMB);
-        String mode = ServerModeDetector.isSolo() ? "§aSolo"
-                    : ServerModeDetector.isRemoteServer() ? "§eServeur distant" : "§7Inconnu";
+        String mode = ServerModeDetector.isSolo() ? tr("androidopt.ui.mode_solo")
+                    : ServerModeDetector.isRemoteServer() ? tr("androidopt.ui.mode_remote") : tr("androidopt.ui.mode_unknown");
 
-        label(cx, y+12, "§7Heap " + usedMB + "/" + maxMB + " Mo (" + pct + "%) | Mode: " + mode);
+        label(cx, y+12, tr("androidopt.ui.heap_line", String.valueOf(usedMB), String.valueOf(maxMB), String.valueOf(pct), mode));
     }
 
     private void buildNativeGl() {
@@ -528,27 +529,27 @@ public class OptConfigScreen extends Screen {
         int lx = cx - BTN_W - 4, rx = cx + 4;
         int y  = 44;
 
-        addIntSlider("GPU Budget (%)", OptConfig.NATIVE_GL_GPU_BUDGET_PERCENT,
+        addIntSlider("androidopt.config.native.gpu_budget", OptConfig.NATIVE_GL_GPU_BUDGET_PERCENT,
             10, 100, cx - BTN_W / 2, y, BTN_W, BTN_H);
         
         y += GAP;
-        row(lx, rx, y,       "Off-Heap Arena",        OptConfig.NATIVE_GL_OFF_HEAP_ENABLED,
-                              "Shader Compiler",       OptConfig.NATIVE_GL_SHADER_COMPILER);
+        row(lx, rx, y,       "androidopt.config.native.off_heap", OptConfig.NATIVE_GL_OFF_HEAP_ENABLED,
+                              "androidopt.config.native.shader_compiler", OptConfig.NATIVE_GL_SHADER_COMPILER);
         y += GAP;
-        row(lx, rx, y,       "GL Interceptor",        OptConfig.NATIVE_GL_GL_INTERCEPTOR,
-                              "Async Buffers",         OptConfig.NATIVE_GL_ASYNC_BUFFERS);
+        row(lx, rx, y,       "androidopt.config.native.gl_interceptor", OptConfig.NATIVE_GL_GL_INTERCEPTOR,
+                              "androidopt.config.native.async_buffers", OptConfig.NATIVE_GL_ASYNC_BUFFERS);
         y += GAP;
-        row(lx, rx, y,       "Hardware TexCompress",  OptConfig.NATIVE_GL_TEX_COMPRESS,
-                              "Vertex Quantizer",      OptConfig.NATIVE_GL_VERTEX_QUANT);
+        row(lx, rx, y,       "androidopt.config.native.tex_compress", OptConfig.NATIVE_GL_TEX_COMPRESS,
+                              "androidopt.config.native.vertex_quant", OptConfig.NATIVE_GL_VERTEX_QUANT);
 
         y += GAP + 4;
-        addIntSlider("Off-Heap Arena (MB)", OptConfig.NATIVE_GL_OFF_HEAP_SIZE_MB,
+        addIntSlider("androidopt.config.native.arena_size", OptConfig.NATIVE_GL_OFF_HEAP_SIZE_MB,
             50, 500, cx - BTN_W / 2, y, BTN_W, BTN_H);
 
         y += GAP * 2 - 4;
-        label(cx, y, "§7NativeGL Engine Configuration");
-        label(cx, y + 12, "§7Le GPU Budget contrôle la quantité de RAM allouée au moteur C++.");
-        label(cx, y + 24, "§7La compression matérielle (ETC2) utilise etcpak natif pour de meilleures perfs.");
+        label(cx, y, tr("androidopt.ui.native_title"));
+        label(cx, y + 12, tr("androidopt.ui.native_info_1"));
+        label(cx, y + 24, tr("androidopt.ui.native_info_2"));
     }
 
     @Override
@@ -559,9 +560,9 @@ public class OptConfigScreen extends Screen {
 
         String[] pageTitles = {"", I18n.get("androidopt.page.render"), I18n.get("androidopt.page.memory"),
             I18n.get("androidopt.page.create"), I18n.get("androidopt.page.sound"), I18n.get("androidopt.page.world"),
-            I18n.get("androidopt.page.soc"), I18n.get("androidopt.page.diag"), I18n.get("androidopt.page.thermal"), "Documentation", "NativeGL Engine"};
+            I18n.get("androidopt.page.soc"), I18n.get("androidopt.page.diag"), I18n.get("androidopt.page.thermal"), I18n.get("androidopt.ui.documentation"), I18n.get("androidopt.page.native")};
         String sub = currentPage == Page.HOME
-            ? (OptConfig.isActive() ? "§aACTIF" : "§7INACTIF")
+            ? (OptConfig.isActive() ? tr("androidopt.ui.active_short") : tr("androidopt.ui.inactive_short"))
             : "§e── " + pageTitles[currentPage.ordinal()] + " ──";
         gfx.drawCenteredString(font, Component.literal(sub), width / 2, 20, 0xFFFFFFFF);
 

@@ -41,6 +41,9 @@ public class NativeImageMixin {
                     MemoryUtil.nmemFree(this.pixels);
                 }
                 this.pixels = MemoryUtil.memAddress(this.nativegl$offHeapBuffer);
+                if (useCalloc) {
+                    MemoryUtil.memSet(this.pixels, 0, size);
+                }
             }
         }
     }
