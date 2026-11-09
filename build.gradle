@@ -119,3 +119,17 @@ idea {
         downloadJavadoc = true
     }
 }
+
+tasks.named('jar', Jar).configure {
+    doLast {
+        def releases = file("${rootProject.projectDir}/releases")
+        releases.mkdirs()
+        def target = new File(releases, archiveFileName.get())
+        if (target.exists()) {
+            logger.lifecycle("releases/${target.name} already exists, kept. Bump mod_version in gradle.properties for a new release.")
+        } else {
+            archiveFile.get().asFile.withInputStream { i -> target.withOutputStream { o -> o << i } }
+            logger.lifecycle("Archived releases/${target.name}")
+        }
+    }
+}
