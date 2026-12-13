@@ -3,6 +3,7 @@ name: Build Android Optimizer
 on:
   push:
     branches: [ main, master, dev ]
+    tags: [ 'v*' ]
   pull_request:
     branches: [ main, master ]
   workflow_dispatch:
@@ -10,6 +11,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     
     steps:
       - name: Checkout
@@ -39,8 +42,15 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: androidopt-${{ github.sha }}
-          path: releases/*.jar
+          path: build/libs/*.jar
           if-no-files-found: error
+
+      - name: Publish GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/libs/*.jar
+          generate_release_notes: true
 
       - name: Upload build logs on failure
         if: failure()

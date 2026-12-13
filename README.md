@@ -12,13 +12,13 @@ NeoForge 1.21.1 client mod that makes Minecraft lighter on Android (Amethyst / P
 - **Mobile settings screen:** large touch targets, drag to scroll, switches and sliders.
 
 ## Install
-Download the jar from [releases](releases/) or Modrinth and put it in your `mods` folder.
+Download the jar from [GitHub Releases](https://github.com/Eaielectronic/android-optimizer/releases) or Modrinth and put it in your `mods` folder.
 
 ## Build
 ```
 ./gradlew build
 ```
-The jar is written to `build/libs/` and archived once per version in `releases/`.
+The jar is written to `build/libs/` (tag `vX.Y.Z` to publish a GitHub release).
 
 ## Update alerts
 The mod reads `latest.json` at the root of this repository: `{ "version": "x.y.z", "url": "modrinth page" }`. Bump it when a version is published.
