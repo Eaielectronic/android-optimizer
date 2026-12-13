@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class ConfigScreen extends Screen {
-    private static final int HEADER = 36, FOOTER = 52, ROW = 40, SECTION = 26, GAP = 4, PAD = 12;
+    private static final int HEADER = 28, FOOTER = 40, ROW = 34, SECTION = 22, GAP = 3, PAD = 12;
     private static final int BG = 0xF0101418, CARD = 0xFF1B222B, TRACK = 0xFF3A4450, ACCENT = 0xFF2FBF71;
     private static final int TEXT = 0xFFFFFFFF, MUTED = 0xFF8D99A6;
 
@@ -47,7 +47,7 @@ public final class ConfigScreen extends Screen {
 
     @Override
     protected void init() {
-        colWidth = Math.min(width - 16, 440);
+        colWidth = Math.min(width - 24, 440);
         left = (width - colWidth) / 2;
         rows.clear();
         rows.add(new Section("androidopt.section.display"));
@@ -57,6 +57,7 @@ public final class ConfigScreen extends Screen {
         rows.add(new Toggle("androidopt.opt.smooth_light_off", Config.SMOOTH_LIGHT_OFF));
         rows.add(new Toggle("androidopt.opt.minimal_particles", Config.MINIMAL_PARTICLES));
         rows.add(new Slider("androidopt.opt.mipmaps", Config.MIPMAPS, 0, 4, false));
+        rows.add(new Toggle("androidopt.opt.halve_textures", Config.HALVE_TEXTURES));
         rows.add(new Toggle("androidopt.opt.weather_off", Config.WEATHER_OFF));
         rows.add(new Section("androidopt.section.performance"));
         rows.add(new Slider("androidopt.opt.ber_range", Config.BER_RANGE, 16, 128, false));
@@ -103,7 +104,7 @@ public final class ConfigScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
         g.fill(0, 0, width, height, BG);
-        g.drawCenteredString(font, title, width / 2, 14, TEXT);
+        g.drawCenteredString(font, title, width / 2, 10, TEXT);
         g.fill(left, HEADER - 2, left + colWidth, HEADER - 1, ACCENT);
 
         g.enableScissor(0, HEADER, width, height - FOOTER);
@@ -114,19 +115,20 @@ public final class ConfigScreen extends Screen {
         }
         g.disableScissor();
 
+        drawScrollbar(g);
         drawDoneButton(g);
     }
 
     private void drawRow(GuiGraphics g, Row row, int top) {
         if (row instanceof Section) {
-            g.drawString(font, I18n.get(row.key()).toUpperCase(), left + 4, top + 12, ACCENT);
+            g.drawString(font, I18n.get(row.key()).toUpperCase(), left + 4, top + 10, ACCENT);
             return;
         }
         g.fill(left, top, left + colWidth, top + ROW, CARD);
-        g.drawString(font, font.plainSubstrByWidth(I18n.get(row.key()), colWidth - 90), left + PAD, top + 7, TEXT);
+        g.drawString(font, font.plainSubstrByWidth(I18n.get(row.key()), colWidth - 90), left + PAD, top + 5, TEXT);
         String desc = row.key() + ".desc";
         if (row instanceof Toggle t) {
-            drawDescription(g, desc, top + 21, colWidth - 76);
+            drawDescription(g, desc, top + 18, colWidth - 76);
             drawSwitch(g, t.cfg().get(), left + colWidth - PAD - 40, top + ROW / 2 - 10);
         } else if (row instanceof Slider s) {
             drawSlider(g, s, top);
@@ -145,19 +147,28 @@ public final class ConfigScreen extends Screen {
     private void drawSlider(GuiGraphics g, Slider s, int top) {
         int value = s.cfg().get();
         String shown = value == 0 && s.zeroIsAuto() ? I18n.get("androidopt.ui.auto") : String.valueOf(value);
-        g.drawString(font, shown, left + colWidth - PAD - font.width(shown), top + 7, ACCENT);
-        int x0 = left + PAD, x1 = left + colWidth - PAD, y = top + ROW - 12;
+        g.drawString(font, shown, left + colWidth - PAD - font.width(shown), top + 5, ACCENT);
+        int x0 = left + PAD, x1 = left + colWidth - PAD, y = top + ROW - 9;
         int knob = x0 + (x1 - x0) * (value - s.min()) / (s.max() - s.min());
         g.fill(x0, y, x1, y + 4, TRACK);
         g.fill(x0, y, knob, y + 4, ACCENT);
         g.fill(knob - 4, y - 5, knob + 4, y + 9, TEXT);
     }
 
+    private void drawScrollbar(GuiGraphics g) {
+        double max = maxScroll();
+        if (max <= 0) return;
+        int view = height - HEADER - FOOTER;
+        int thumb = Math.max(20, (int) (view * (double) view / contentHeight));
+        int y = HEADER + (int) ((view - thumb) * scroll / max);
+        g.fill(left + colWidth + 3, y, left + colWidth + 6, y + thumb, TRACK);
+    }
+
     private void drawDoneButton(GuiGraphics g) {
         g.fill(0, height - FOOTER, width, height, BG);
-        int y = height - FOOTER + 10;
-        g.fill(left, y, left + colWidth, y + 32, ACCENT);
-        g.drawCenteredString(font, I18n.get("androidopt.ui.done"), width / 2, y + 12, TEXT);
+        int y = height - FOOTER + 6;
+        g.fill(left, y, left + colWidth, y + 28, ACCENT);
+        g.drawCenteredString(font, I18n.get("androidopt.ui.done"), width / 2, y + 10, TEXT);
     }
 
     private void setSlider(Slider s, double mx) {
@@ -175,7 +186,7 @@ public final class ConfigScreen extends Screen {
         moved = false;
         int i = my >= HEADER ? rowAt(my) : -1;
         pressed = i < 0 ? null : rows.get(i);
-        if (pressed instanceof Slider s && my >= rowTop(i) + 18) {
+        if (pressed instanceof Slider s && my >= rowTop(i) + 14) {
             setSlider(s, mx);
         } else if (pressed instanceof Slider) {
             pressed = null;

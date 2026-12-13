@@ -40,7 +40,7 @@ public final class UpdateChecker {
     private static void fetch() {
         try {
             HttpRequest request = HttpRequest.newBuilder(URI.create(JSON_URL)).timeout(Duration.ofSeconds(8)).build();
-            HttpResponse<String> response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> response = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build().send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() != 200) return;
             JsonObject json = JsonParser.parseString(response.body()).getAsJsonObject();
             String version = json.get("version").getAsString();

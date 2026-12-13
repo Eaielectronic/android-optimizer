@@ -13,6 +13,7 @@ public final class Config {
     public static final ModConfigSpec.BooleanValue SMOOTH_LIGHT_OFF;
     public static final ModConfigSpec.BooleanValue MINIMAL_PARTICLES;
     public static final ModConfigSpec.IntValue MIPMAPS;
+    public static final ModConfigSpec.BooleanValue HALVE_TEXTURES;
     public static final ModConfigSpec.BooleanValue WEATHER_OFF;
 
     public static final ModConfigSpec.IntValue BER_RANGE;
@@ -37,6 +38,7 @@ public final class Config {
         SMOOTH_LIGHT_OFF = B.define("smoothLightOff", true);
         MINIMAL_PARTICLES = B.define("minimalParticles", true);
         MIPMAPS = B.defineInRange("mipmaps", 2, 0, 4);
+        HALVE_TEXTURES = B.comment("Needs a restart").define("halveTextures", true);
         WEATHER_OFF = B.define("weatherOff", false);
         B.pop();
 

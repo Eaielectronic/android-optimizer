@@ -30,6 +30,10 @@ neoForge {
         client {
             client()
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            if (project.hasProperty('phone')) {
+                programArguments.addAll('--width', '1600', '--height', '720')
+                jvmArguments.addAll('-Xmx2G', '-Xms256m')
+            }
         }
         server {
             server()

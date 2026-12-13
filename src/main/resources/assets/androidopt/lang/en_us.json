@@ -18,6 +18,8 @@
   "androidopt.opt.minimal_particles.desc": "Shows far fewer particles.",
   "androidopt.opt.mipmaps": "Mipmap levels",
   "androidopt.opt.mipmaps.desc": "Lower is faster and uses less memory.",
+  "androidopt.opt.halve_textures": "Halve big textures",
+  "androidopt.opt.halve_textures.desc": "Shrinks textures above 16px to save memory. Restart needed.",
   "androidopt.opt.weather_off": "Hide rain and snow",
   "androidopt.opt.weather_off.desc": "Skips weather rendering.",
   "androidopt.opt.ber_range": "Machine draw range",

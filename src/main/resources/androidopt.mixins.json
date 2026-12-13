@@ -6,6 +6,7 @@
   "client": [
     "BlockEntityCullMixin",
     "FrameTimeMixin",
+    "SpriteHalveMixin",
     "WeatherMixin"
   ],
   "injectors": {
