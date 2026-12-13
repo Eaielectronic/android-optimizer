@@ -18,7 +18,7 @@ Download the jar from [GitHub Releases](https://github.com/Eaielectronic/android
 ```
 ./gradlew build
 ```
-The jar is written to `build/libs/` (tag `vX.Y.Z` to publish a GitHub release).
+The jar is written to `build/libs/` (bump `mod_version` in `gradle.properties` to publish a GitHub release automatically).
 
 ## Update alerts
 The mod reads `latest.json` at the root of this repository: `{ "version": "x.y.z", "url": "modrinth page" }`. Bump it when a version is published.
