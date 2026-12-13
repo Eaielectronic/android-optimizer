@@ -55,4 +55,4 @@ The mod reads `latest.json` at the root of this repository: `{ "version": "x.y.z
 
 ## License
 
-MIT
+All Rights Reserved.
