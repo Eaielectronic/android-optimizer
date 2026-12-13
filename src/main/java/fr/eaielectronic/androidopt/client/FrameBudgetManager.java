@@ -19,6 +19,7 @@ public class FrameBudgetManager {
     private static final int   WINDOW_SIZE = 10;
     private static final long[] frameTimes = new long[WINDOW_SIZE];
     private static int frameIndex = 0;
+    private static long frameSum = 0L;
     private static long frameStartNano = 0L;
 
     public static volatile BudgetLevel currentLevel = BudgetLevel.NORMAL;
@@ -36,15 +37,12 @@ public class FrameBudgetManager {
         if (frameStartNano == 0L) return;
 
         long frameTime = System.nanoTime() - frameStartNano;
-        frameTimes[frameIndex % WINDOW_SIZE] = frameTime;
+        int slot = frameIndex % WINDOW_SIZE;
+        frameSum += frameTime - frameTimes[slot];
+        frameTimes[slot] = frameTime;
         frameIndex++;
 
-        long sum = 0;
-        int count = Math.min(frameIndex, WINDOW_SIZE);
-        for (int i = 0; i < count; i++) {
-            sum += frameTimes[i];
-        }
-        long avgFrameTime = sum / count;
+        long avgFrameTime = frameSum / Math.min(frameIndex, WINDOW_SIZE);
 
         BudgetLevel newLevel;
         if (avgFrameTime >= THRESHOLD_CRITICAL || ThermalMonitor.isCritical()) {
@@ -83,13 +81,8 @@ public class FrameBudgetManager {
 
         logTick++;
         if (logTick % 200 == 0) {
-            long avgMs = 0;
             int count = Math.min(frameIndex, WINDOW_SIZE);
-            if (count > 0) {
-                long sum = 0;
-                for (int i = 0; i < count; i++) sum += frameTimes[i];
-                avgMs = (sum / count) / 1_000_000;
-            }
+            long avgMs = count > 0 ? frameSum / count / 1_000_000 : 0;
             if (currentLevel != BudgetLevel.NORMAL) {
                 AndroidOptMod.LOGGER.debug(
                     "[AndroidOpt] FrameBudget : niveau={}, avgFrame={}ms",

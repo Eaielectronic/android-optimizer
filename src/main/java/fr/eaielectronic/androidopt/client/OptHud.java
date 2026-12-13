@@ -21,6 +21,8 @@ public class OptHud {
     private static long cachedUsedMB = 0;
     private static long cachedMaxMB  = 0;
     private static int  heapTick     = 0;
+    private static int  lineTick     = 0;
+    private static List<String> cachedLines;
 
     @SubscribeEvent
     public static void onRenderGui(RenderGuiEvent.Post event) {
@@ -39,9 +41,31 @@ public class OptHud {
 
         GuiGraphics gfx  = event.getGuiGraphics();
         Font        font = mc.font;
-        int         fps  = mc.getFps();
 
-        List<String> lines = new ArrayList<>();
+        if (cachedLines == null || ++lineTick >= 10) {
+            lineTick = 0;
+            cachedLines = buildLines(mc.getFps());
+        }
+        List<String> lines = cachedLines;
+
+        if (lines.size() <= 1) return;
+
+        int screenW = mc.getWindow().getGuiScaledWidth();
+        int lineH   = font.lineHeight + 1;
+        int w       = 118;
+        int x       = screenW - w - 2;
+        int y       = 4;
+
+        gfx.fill(x - 2, y - 2, screenW - 2, y + lines.size() * lineH + 2, 0x99000000);
+
+        for (String line : lines) {
+            gfx.drawString(font, line, x, y, COLOR_INFO);
+            y += lineH;
+        }
+    }
+
+    private static List<String> buildLines(int fps) {
+        List<String> lines = new ArrayList<>(24);
 
         lines.add("§6[AndroidOpt]");
 
@@ -109,20 +133,7 @@ public class OptHud {
             lines.add(t(OptConfig.AMBIENT_SOUND_SUPPRESSOR.get(), "Sound"));
         }
 
-        if (lines.size() <= 1) return;
-
-        int screenW = mc.getWindow().getGuiScaledWidth();
-        int lineH   = font.lineHeight + 1;
-        int w       = 118;
-        int x       = screenW - w - 2;
-        int y       = 4;
-
-        gfx.fill(x - 2, y - 2, screenW - 2, y + lines.size() * lineH + 2, 0x99000000);
-
-        for (String line : lines) {
-            gfx.drawString(font, line, x, y, COLOR_INFO);
-            y += lineH;
-        }
+        return lines;
     }
 
     private static String t(boolean on, String label) {
