@@ -5,6 +5,8 @@ on:
     branches: [ main ]
   pull_request:
     branches: [ main ]
+  release:
+    types: [ published ]
   workflow_dispatch:
 
 jobs:
@@ -32,26 +34,21 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew build --no-daemon
+          ls build/libs
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: androidopt-${{ steps.ver.outputs.v }}
-          path: build/libs/*.jar
-          if-no-files-found: error
-
-      - name: Check release exists
-        id: rel
-        if: github.event_name != 'pull_request'
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Release notes
         run: |
-          if gh release view "v${{ steps.ver.outputs.v }}" >/dev/null 2>&1; then echo "exists=true" >> "$GITHUB_OUTPUT"; else echo "exists=false" >> "$GITHUB_OUTPUT"; fi
+          awk -v v="## ${{ steps.ver.outputs.v }}" '$0==v{f=1;next} /^## /{f=0} f' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "Android Optimizer ${{ steps.ver.outputs.v }}" > notes.md
+          cat notes.md
 
-      - name: Publish release
-        if: github.event_name != 'pull_request' && steps.rel.outputs.exists == 'false'
+      - name: Publish jar
+        if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ steps.ver.outputs.v }}
-          target_commitish: ${{ github.sha }}
-          files: build/libs/*.jar
-          generate_release_notes: true
+          tag_name: ${{ github.event_name == 'release' && github.event.release.tag_name || format('v{0}', steps.ver.outputs.v) }}
+          name: Android Optimizer ${{ steps.ver.outputs.v }}
+          body_path: notes.md
+          files: build/libs/androidopt-${{ steps.ver.outputs.v }}.jar
+          fail_on_unmatched_files: true
+          overwrite_files: true
