@@ -14,15 +14,13 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 import java.util.ArrayList;
 import java.util.List;
 
-
 public class OptConfigScreen extends Screen {
-
     private final Screen parent;
     private Page currentPage = Page.HOME;
 
     private final List<LabelEntry> pendingLabels = new ArrayList<>();
     private record LabelEntry(int cx, int y, String text) {}
-    
+
     private final java.util.Map<ModConfigSpec.ConfigValue<?>, Object> pendingConfig = new java.util.HashMap<>();
 
     @SuppressWarnings("unchecked")
@@ -79,7 +77,6 @@ public class OptConfigScreen extends Screen {
         }
     }
 
-    
     @SuppressWarnings("unchecked")
     private void saveAndClose() {
         boolean changed = !pendingConfig.isEmpty();
@@ -87,7 +84,7 @@ public class OptConfigScreen extends Screen {
             ((ModConfigSpec.ConfigValue<Object>) entry.getKey()).set(entry.getValue());
         }
         pendingConfig.clear();
-        
+
         if (changed) {
             java.util.concurrent.CompletableFuture.runAsync(() -> {
                 try {
@@ -101,9 +98,7 @@ public class OptConfigScreen extends Screen {
         minecraft.setScreen(parent);
     }
 
-
     private void buildHome() {
-        // Bouton Documentation (en haut à droite)
         addBtn(this.width - 110, 8, 100, 20, tr("androidopt.ui.docs"), b -> { currentPage = Page.DOC; init(); });
 
         int cx = this.width / 2;
@@ -172,7 +167,6 @@ public class OptConfigScreen extends Screen {
         });
         y += gap + 4;
 
-        // Boutons thématiques — 2 colonnes
         int lx = cx - bw - 4;
         int rx = cx + 4;
 
@@ -197,14 +191,12 @@ public class OptConfigScreen extends Screen {
         }
         y += gap + 2;
 
-        // Résumé
         String state = OptConfig.isActive() ? tr("androidopt.ui.active") : tr("androidopt.ui.inactive");
         label(cx, y, state);
         SocProfile soc = SocDetector.DETECTED_PROFILE;
         String socColor = SocDetector.detectionSucceeded ? "§a" : "§e";
         label(cx, y + 10, tr("androidopt.ui.soc", socColor + soc.name));
     }
-
 
     private void buildRender() {
         int cx = this.width / 2;
@@ -220,7 +212,6 @@ public class OptConfigScreen extends Screen {
         row(lx, rx, y+GAP*3, "androidopt.config.render_scale",OptConfig.RENDER_SCALE_ENABLED,
                               "androidopt.config.show_hud",               OptConfig.SHOW_HUD);
 
-        // Sliders rendu
         addIntSlider("androidopt.config.render_distance", OptConfig.RENDER_DISTANCE,
             2, 32, lx, y+GAP*4, BTN_W, BTN_H);
         addIntSlider("androidopt.config.mipmap_levels", OptConfig.MIPMAP_LEVELS,
@@ -228,7 +219,6 @@ public class OptConfigScreen extends Screen {
 
         label(cx, y+GAP*6+4, tr("androidopt.ui.frame_budget", FrameBudgetManager.getBudgetLevelDisplay()));
     }
-
 
     private void buildMemory() {
         int cx = this.width / 2;
@@ -263,7 +253,6 @@ public class OptConfigScreen extends Screen {
         label(cx, y+GAP*6+16, tr("androidopt.ui.xmx_safe", String.valueOf(safeXmx)));
     }
 
-
     private void buildCreate() {
         int cx = this.width / 2;
         int lx = cx - BTN_W - 4, rx = cx + 4;
@@ -279,7 +268,6 @@ public class OptConfigScreen extends Screen {
                               "androidopt.config.kinetic_network_skip",     OptConfig.KINETIC_NETWORK_SKIP);
         addToggle("androidopt.config.contraption_cleanup", OptConfig.CONTRAPTION_MEMORY_CLEANUP, cx - BTN_W / 2, y+GAP*4, BTN_W, BTN_H);
 
-        // Sliders — distances et FPS
         addIntSlider("androidopt.config.chunk_rebuilds_per_frame", OptConfig.CHUNK_REBUILDS_PER_FRAME,
             1, 16, cx - BTN_W / 2, y+GAP*5, BTN_W, BTN_H);
         addIntSlider("androidopt.config.ber_cull_distance", OptConfig.BER_CULL_DISTANCE,
@@ -291,7 +279,6 @@ public class OptConfigScreen extends Screen {
 
         label(cx, y+GAP*8+4,  tr("androidopt.ui.ber_culled", String.valueOf(CreateBerCuller.CULLED_POSITIONS.size())));
     }
-
 
     private void buildSound() {
         int cx = this.width / 2;
@@ -309,7 +296,6 @@ public class OptConfigScreen extends Screen {
         label(cx, y+GAP+44,  tr("androidopt.ui.system_volume", muted ? tr("androidopt.ui.muted") : tr("androidopt.ui.on")));
     }
 
-
     private void buildWorld() {
         int cx = this.width / 2;
         int lx = cx - BTN_W - 4, rx = cx + 4;
@@ -322,7 +308,6 @@ public class OptConfigScreen extends Screen {
         row(lx, rx, y+GAP*2, "androidopt.config.server_be_tick_throttle",  OptConfig.SERVER_BE_TICK_THROTTLE,
                               "androidopt.config.sable_udp_fix",           OptConfig.SABLE_UDP_FIX);
 
-        // Sliders distances
         addIntSlider("androidopt.config.entity_throttle_distance", OptConfig.ENTITY_THROTTLE_DISTANCE,
             8, 128, lx, y+GAP*3, BTN_W, BTN_H);
         addIntSlider("androidopt.config.tick_skip_distance", OptConfig.TICK_SKIP_DISTANCE,
@@ -332,7 +317,6 @@ public class OptConfigScreen extends Screen {
                     : ServerModeDetector.isRemoteServer() ? tr("androidopt.ui.mode_remote") : tr("androidopt.ui.mode_unknown");
         label(cx, y+GAP*4+4, tr("androidopt.ui.mode", mode));
     }
-
 
     private void buildSoc() {
         int cx = this.width / 2;
@@ -358,7 +342,6 @@ public class OptConfigScreen extends Screen {
             b.setMessage(Component.literal(tr("androidopt.ui.applied")));
         });
 
-        // Liste des SoCs disponibles
         label(cx, y + 114, tr("androidopt.ui.soc_manual"));
         int btnY = y + 126;
         int col  = 0;
@@ -377,11 +360,10 @@ public class OptConfigScreen extends Screen {
         }
     }
 
-
     private void buildDoc() {
         int cx = this.width / 2;
         int y = 44;
-        
+
         label(cx, y, tr("androidopt.ui.doc_title"));
         y += 16;
         label(cx, y, tr("androidopt.ui.doc_1_t"));
@@ -399,7 +381,6 @@ public class OptConfigScreen extends Screen {
         label(cx, y, tr("androidopt.ui.doc_5_t"));
         label(cx, y + 10, tr("androidopt.ui.doc_5"));
     }
-
 
     private void row(int lx, int rx, int y,
                      String lLabel, ModConfigSpec.BooleanValue lCfg,
@@ -431,7 +412,6 @@ public class OptConfigScreen extends Screen {
                                int min, int max, int x, int y, int w, int h) {
         var slider = new net.minecraft.client.gui.components.AbstractSliderButton(
                 x, y, w, h, Component.empty(), 0.0) {
-            
             private int pendingValue = getPending(cfg);
 
             {
@@ -448,7 +428,7 @@ public class OptConfigScreen extends Screen {
                 pendingValue = min + (int) Math.round(this.value * (max - min));
                 setPending(cfg, pendingValue);
             }
-            
+
             @Override
             public void onRelease(double mouseX, double mouseY) {
                 super.onRelease(mouseX, mouseY);
@@ -482,7 +462,7 @@ public class OptConfigScreen extends Screen {
         int y  = 44;
 
         addToggle("androidopt.config.thermal_monitor", OptConfig.THERMAL_MONITOR, cx - BTN_W / 2, y, BTN_W, BTN_H);
-        
+
         addIntSlider("androidopt.config.thermal_warning", OptConfig.THERMAL_WARNING_TEMP,
             35, 99, lx, y+GAP*2, BTN_W, BTN_H);
         addIntSlider("androidopt.config.thermal_critical", OptConfig.THERMAL_CRITICAL_TEMP,
@@ -490,7 +470,6 @@ public class OptConfigScreen extends Screen {
 
         label(cx, y+GAP*4, tr("androidopt.ui.temperature", ThermalMonitor.getHudDisplay()));
     }
-
 
     private void buildDiag() {
         int cx = this.width / 2;
@@ -531,7 +510,7 @@ public class OptConfigScreen extends Screen {
 
         addIntSlider("androidopt.config.native.gpu_budget", OptConfig.NATIVE_GL_GPU_BUDGET_PERCENT,
             10, 100, cx - BTN_W / 2, y, BTN_W, BTN_H);
-        
+
         y += GAP;
         row(lx, rx, y,       "androidopt.config.native.off_heap", OptConfig.NATIVE_GL_OFF_HEAP_ENABLED,
                               "androidopt.config.native.shader_compiler", OptConfig.NATIVE_GL_SHADER_COMPILER);

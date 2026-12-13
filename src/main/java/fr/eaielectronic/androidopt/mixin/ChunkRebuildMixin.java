@@ -12,7 +12,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 @Mixin(value = SectionRenderDispatcher.class, remap = true)
 public class ChunkRebuildMixin {
-
     private static final AtomicInteger rebuildsThisFrame = new AtomicInteger(0);
     private static long lastFrameNano = 0L;
 
@@ -41,7 +40,6 @@ public class ChunkRebuildMixin {
                 break;
         }
 
-        // Garde la securite heap
         Runtime rt = Runtime.getRuntime();
         double heapRatio = (double)(rt.totalMemory() - rt.freeMemory()) / rt.maxMemory();
         if (heapRatio > 0.85) {

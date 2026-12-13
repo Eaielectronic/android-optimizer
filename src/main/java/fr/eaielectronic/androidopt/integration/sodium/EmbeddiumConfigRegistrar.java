@@ -3,7 +3,6 @@ package fr.eaielectronic.androidopt.integration.sodium;
 import org.embeddedt.embeddium.api.OptionGUIConstructionEvent;
 
 public class EmbeddiumConfigRegistrar {
-
     public static void register() {
         try {
             OptionGUIConstructionEvent.BUS.addListener(event -> {

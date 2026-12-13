@@ -1,23 +1,17 @@
 package fr.eaielectronic.androidopt;
 
-
 public final class StartupOptimizer {
-
     static {
         if (AndroidDetector.IS_ANDROID) {
             setIfAbsent("fml.earlyprogresswindow", "false");
 
-            // Réduit les logs pour accélérer le démarrage
             setIfAbsent("forge.logging.console.level", "warn");
 
-            // Évite l'init AWT inutile sur Android
             setIfAbsent("java.awt.headless", "true");
 
-            // Skip le wizard de premier démarrage
             setIfAbsent("fml.skipFirstTimeSetup", "true");
 
             setIfAbsent("minecraft.telemetry.disabled", "true");
-
 
             setIfAbsent("java.lang.ref.SoftReference.maxAge", "2000");
 
@@ -30,7 +24,6 @@ public final class StartupOptimizer {
         }
     }
 
-    
     private static void setIfAbsent(String key, String value) {
         if (System.getProperty(key) == null) {
             System.setProperty(key, value);

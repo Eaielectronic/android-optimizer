@@ -5,21 +5,10 @@ import net.neoforged.fml.ModList;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
-/**
- * Bridge vers Android Optimizer.
- * 
- * Détecte la présence du mod androidopt et accède à ses données par réflexion
- * pour éviter toute dépendance de compilation dure.
- * 
- * Similaire à l'approche Sable ↔ Aeronautics : les deux mods fonctionnent
- * indépendamment mais se connectent s'ils sont tous les deux présents.
- */
 public final class AndroidOptBridge {
-
     private static boolean initialized = false;
     private static boolean androidOptPresent = false;
 
-    // Cache des valeurs récupérées par réflexion
     private static String socName = "unknown";
     private static int bigCoreCount = 4;
     private static String bigCoreName = "unknown";
@@ -40,10 +29,6 @@ public final class AndroidOptBridge {
 
     private AndroidOptBridge() {}
 
-    /**
-     * Initialise le bridge. Appelé une seule fois au commonSetup.
-     * Détecte androidopt et récupère les données par réflexion.
-     */
     public static synchronized void init() {
         if (initialized) return;
         initialized = true;
@@ -52,17 +37,14 @@ public final class AndroidOptBridge {
         if (!androidOptPresent) return;
 
         try {
-            // Accéder au SocDetector d'Android Optimizer
             Class<?> socDetectorClass = Class.forName("fr.eaielectronic.androidopt.SocDetector");
 
-            // Lire DETECTED_PROFILE (public static final)
             Field profileField = socDetectorClass.getField("DETECTED_PROFILE");
             Object profile = profileField.get(null);
 
             if (profile != null) {
                 Class<?> profileClass = profile.getClass();
 
-                // Lire les champs du SocProfile
                 Field nameField = profileClass.getField("name");
                 socName = (String) nameField.get(profile);
 
@@ -73,7 +55,6 @@ public final class AndroidOptBridge {
                 bigCoreName = (String) bigNameField.get(profile);
             }
 
-            // Accéder à OptConfig pour les seuils thermiques
             Class<?> optConfigClass = Class.forName("fr.eaielectronic.androidopt.OptConfig");
 
             try {
@@ -115,10 +96,8 @@ public final class AndroidOptBridge {
                     Field asyncBufField = optConfigClass.getField("NATIVE_GL_ASYNC_BUFFERS");
                     asyncBuffersCfg = asyncBufField.get(null);
                 } catch (NoSuchFieldException ignored) {
-                    // Ancienne version sans options NativeGL
                 }
             } catch (NoSuchFieldException e) {
-                // Version ancienne d'androidopt sans thermal — utiliser les valeurs par défaut
                 NativeGLEngineMod.LOGGER.debug("[NativeGLEngine] androidopt sans ThermalMonitor, défauts utilisés");
             }
 
@@ -126,17 +105,13 @@ public final class AndroidOptBridge {
                 "[NativeGLEngine] Bridge androidopt OK — SoC={}, BigCores={}x{}",
                 socName, bigCoreCount, bigCoreName
             );
-
         } catch (Exception e) {
             NativeGLEngineMod.LOGGER.warn(
                 "[NativeGLEngine] Bridge androidopt échoué (version incompatible ?) : {}",
                 e.getMessage()
             );
-            // On continue en mode autonome avec les valeurs par défaut
         }
     }
-
-    // ═══ Getters publics ═══
 
     public static boolean isAndroidOptPresent() { return androidOptPresent; }
     public static String getSocName() { return socName; }
@@ -152,7 +127,7 @@ public final class AndroidOptBridge {
         if (thermalWarningCfg != null && forgeConfigGetMethod != null) {
             try { return (Integer) forgeConfigGetMethod.invoke(thermalWarningCfg); } catch (Exception ignored) {}
         }
-        return 55; // Default fallback to 55 instead of 42
+        return 55;
     }
     public static int getThermalCriticalTemp() {
         if (thermalCriticalCfg != null && forgeConfigGetMethod != null) {
@@ -170,7 +145,7 @@ public final class AndroidOptBridge {
         if (gpuBudgetCfg != null && forgeConfigGetMethod != null) {
             try { return (Integer) forgeConfigGetMethod.invoke(gpuBudgetCfg); } catch (Exception ignored) {}
         }
-        return 75; // Default fallback
+        return 75;
     }
     public static boolean isTexCompressActive() {
         if (texCompressCfg != null && forgeConfigGetMethod != null) {
@@ -194,7 +169,7 @@ public final class AndroidOptBridge {
         if (offHeapSizeCfg != null && forgeConfigGetMethod != null) {
             try { return (Integer) forgeConfigGetMethod.invoke(offHeapSizeCfg); } catch (Exception ignored) {}
         }
-        return -1; // -1 indicates fallback to NativeGLConfig
+        return -1;
     }
     public static boolean isShaderCompilerActive() {
         if (shaderCompilerCfg != null && forgeConfigGetMethod != null) {
@@ -215,9 +190,6 @@ public final class AndroidOptBridge {
         return true;
     }
 
-    /**
-     * Retourne le vendor SoC simplifié pour les optimisations shader.
-     */
     public static SocVendor getSocVendor() {
         String lower = socName.toLowerCase();
         if (lower.contains("snapdragon") || lower.contains("adreno")) return SocVendor.QUALCOMM;

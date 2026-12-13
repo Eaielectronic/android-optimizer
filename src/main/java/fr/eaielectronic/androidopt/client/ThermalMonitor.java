@@ -15,7 +15,6 @@ import java.util.stream.Stream;
 
 @EventBusSubscriber(modid = AndroidOptMod.MODID, value = Dist.CLIENT)
 public class ThermalMonitor {
-
     private static int ticks = 0;
     private static int currentTempC = -1;
     private static boolean isOverheating = false;
@@ -28,7 +27,7 @@ public class ThermalMonitor {
     public static void onClientTick(ClientTickEvent.Post event) {
         if (!OptConfig.isActive() || !OptConfig.THERMAL_MONITOR.get()) return;
 
-        if (++ticks < 200) return; // Check every 10 seconds
+        if (++ticks < 200) return;
         ticks = 0;
 
         currentTempC = getHighestTemperature();
@@ -68,11 +67,9 @@ public class ThermalMonitor {
                         try {
                             String tempStr = Files.readString(p.resolve("temp")).trim();
                             int temp = Integer.parseInt(tempStr);
-                            // Some devices report temp in millidegrees Celsius
                             if (temp > 1000) {
                                 temp = temp / 1000;
                             }
-                            // Ignore absurdly high readings (often errors)
                             if (temp > 150) return -1;
                             return temp;
                         } catch (Exception e) {

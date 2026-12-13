@@ -15,20 +15,14 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import java.util.HashSet;
 import java.util.Set;
 
-
 @EventBusSubscriber(modid = AndroidOptMod.MODID, value = Dist.CLIENT)
 public class StaticBERBatcher {
-
     public static final double STATIC_CULL_DIST    = 12.0;
     public static final double STATIC_CULL_DIST_SQ = STATIC_CULL_DIST * STATIC_CULL_DIST;
 
-    
     public static final Set<BlockPos> STATIC_BER_POSITIONS = new HashSet<>();
 
-    // BEs toujours animes — ne jamais skipper
-    // Nous utiliserons instanceof directement dans la methode isAlwaysAnimated
-
-    private static final int SCAN_INTERVAL = 60; // 3s
+    private static final int SCAN_INTERVAL = 60;
     private static int ticks = 0;
 
     @SubscribeEvent
@@ -37,7 +31,6 @@ public class StaticBERBatcher {
             STATIC_BER_POSITIONS.clear();
             return;
         }
-        // Actif seulement en mode REDUCED ou pire
         if (FrameBudgetManager.currentLevel == FrameBudgetManager.BudgetLevel.NORMAL) {
             STATIC_BER_POSITIONS.clear();
             return;
@@ -68,13 +61,10 @@ public class StaticBERBatcher {
                     BlockPos pos = be.getBlockPos();
                     double distSq = mc.player.blockPosition().distSqr(pos);
 
-                    // Seulement les BEs lointains
                     if (distSq <= STATIC_CULL_DIST_SQ) continue;
 
-                    // Skip les BEs toujours animés
                     if (isAlwaysAnimated(be)) continue;
 
-                    // Skip les BEs Create (gérés par BERDistanceMixin)
                     String className = be.getClass().getName();
                     if (className.contains("create") || className.contains("Create")) continue;
 
@@ -96,12 +86,11 @@ public class StaticBERBatcher {
         if (be instanceof net.minecraft.world.level.block.entity.BellBlockEntity) return true;
         if (be instanceof net.minecraft.world.level.block.entity.ConduitBlockEntity) return true;
         if (be instanceof net.minecraft.world.level.block.entity.BeaconBlockEntity) return true;
-        
-        // Piston, End Gateway, and Create machines by string matching to avoid hard dependencies
+
         String name = be.getClass().getName();
         if (name.contains("Piston") || name.contains("Gateway") || name.contains("Portal")) return true;
         if (name.contains("create") || name.contains("Create")) return true;
-        
+
         return false;
     }
 }

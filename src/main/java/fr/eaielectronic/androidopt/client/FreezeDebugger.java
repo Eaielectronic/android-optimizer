@@ -16,7 +16,6 @@ import java.time.format.DateTimeFormatter;
 
 @EventBusSubscriber(modid = AndroidOptMod.MODID, value = Dist.CLIENT)
 public class FreezeDebugger {
-
     private static final long FREEZE_THRESHOLD_MS = 100;
     private static final long STUTTER_THRESHOLD_MS = 50;
     private static final int  LOG_INTERVAL_TICKS = 200;
@@ -27,22 +26,18 @@ public class FreezeDebugger {
     private static int stutterCount = 0;
     private static long worstTickMs = 0;
 
-    // GC tracking
     private static long lastGcCount = 0;
     private static long lastGcTimeMs = 0;
 
-    // Stats periode
     private static long periodMaxTickMs = 0;
     private static long periodTotalTickMs = 0;
     private static int periodTickCount = 0;
 
-    // Detection freeze I/O : 3 freezes UNKNOWN consecutifs -> reduire render distance
     private static int consecutiveUnknownFreezes = 0;
     private static boolean ioThrottleActive = false;
     private static long ioThrottleEndTick = 0;
     private static int savedRenderDistance = -1;
 
-    // Stats globales pour le rapport
     private static int totalGcFreezes = 0;
     private static int totalRenderFreezes = 0;
     private static int totalIoFreezes = 0;
@@ -62,18 +57,15 @@ public class FreezeDebugger {
         long tickMs = (System.nanoTime() - lastTickNano) / 1_000_000;
         tickCounter++;
 
-        // Stats periode
         periodTickCount++;
         periodTotalTickMs += tickMs;
         if (tickMs > periodMaxTickMs) periodMaxTickMs = tickMs;
 
-        // Donnees memoire
         Runtime rt = Runtime.getRuntime();
         long usedMB = (rt.totalMemory() - rt.freeMemory()) / (1024 * 1024);
         long maxMB = rt.maxMemory() / (1024 * 1024);
         int heapPercent = (int) ((usedMB * 100) / maxMB);
 
-        // Donnees GC
         long gcCount = 0;
         long gcTimeMs = 0;
         try {
@@ -87,29 +79,25 @@ public class FreezeDebugger {
         long gcDeltaCount = gcCount - lastGcCount;
         long gcDeltaTimeMs = gcTimeMs - lastGcTimeMs;
 
-        // Detection freeze
         if (tickMs >= FREEZE_THRESHOLD_MS) {
             freezeCount++;
             if (tickMs > worstTickMs) worstTickMs = tickMs;
 
             String cause = diagnoseCause(tickMs, heapPercent, gcDeltaCount, gcDeltaTimeMs);
 
-            // Tracker les types pour le rapport
             boolean gcHeavy = gcDeltaCount > 0 && gcDeltaTimeMs > 30;
             boolean renderOverload = FrameBudgetManager.isCritical();
             if (gcHeavy) totalGcFreezes++;
             else if (renderOverload) totalRenderFreezes++;
             else totalIoFreezes++;
 
-            // Calcul de la vitesse du joueur (simplifie)
             double speed = 0.0;
             Minecraft mc = Minecraft.getInstance();
             if (mc.player != null) {
-                speed = mc.player.getDeltaMovement().lengthSqr(); // Approximation simple sans history
+                speed = mc.player.getDeltaMovement().lengthSqr();
             }
             int requiredUnknownFreezes = speed > 0.5 ? 2 : 3;
 
-            // Detection I/O : freeze sans GC et sans render overload
             if (!gcHeavy && !renderOverload && tickMs > 200) {
                 consecutiveUnknownFreezes++;
                 if (consecutiveUnknownFreezes >= requiredUnknownFreezes && !ioThrottleActive) {
@@ -124,7 +112,6 @@ public class FreezeDebugger {
                 tickMs, heapPercent, usedMB, maxMB,
                 gcDeltaCount, gcDeltaTimeMs,
                 FrameBudgetManager.currentLevel, cause);
-
         } else if (tickMs >= STUTTER_THRESHOLD_MS) {
             stutterCount++;
         } else {
@@ -134,12 +121,10 @@ public class FreezeDebugger {
         lastGcCount = gcCount;
         lastGcTimeMs = gcTimeMs;
 
-        // Gerer la fin du throttle I/O (10s)
         if (ioThrottleActive && tickCounter > ioThrottleEndTick) {
             deactivateIoThrottle();
         }
 
-        // Log periodique
         if (tickCounter % LOG_INTERVAL_TICKS == 0) {
             long avgTickMs = periodTickCount > 0 ? periodTotalTickMs / periodTickCount : 0;
             int chunksPending = getChunkRebuildsPending();
@@ -165,7 +150,7 @@ public class FreezeDebugger {
         int reduced = Math.max(2, savedRenderDistance - 2);
         mc.options.renderDistance().set(reduced);
         ioThrottleActive = true;
-        ioThrottleEndTick = tickCounter + 200; // 10 seconds
+        ioThrottleEndTick = tickCounter + 200;
 
         AndroidOptMod.LOGGER.warn(
             "[AndroidOpt] I/O throttle active : 3 freezes I/O consecutifs, render distance {} -> {} (10s)",
@@ -247,7 +232,6 @@ public class FreezeDebugger {
             color, pct, freezeCount, worstTickMs, ioTag);
     }
 
-    // Exporte un rapport de session a la deconnexion
     public static void exportReport() {
         long sessionSeconds = (System.currentTimeMillis() - sessionStartMs) / 1000;
         String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss"));

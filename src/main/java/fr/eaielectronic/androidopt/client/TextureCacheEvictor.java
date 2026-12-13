@@ -1,6 +1,5 @@
 package fr.eaielectronic.androidopt.client;
 
-import fr.eaielectronic.androidopt.AndroidDetector;
 import fr.eaielectronic.androidopt.AndroidOptMod;
 import fr.eaielectronic.androidopt.OptConfig;
 import net.minecraft.client.Minecraft;
@@ -17,17 +16,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-
 @EventBusSubscriber(modid = AndroidOptMod.MODID, value = Dist.CLIENT)
 public class TextureCacheEvictor {
-
-    private static final int  EVICT_INTERVAL = 2400; // 2 min (20 ticks/s * 120s)
+    private static final int  EVICT_INTERVAL = 2400;
     private static int ticks = 0;
 
     private static final String[] EVICTABLE_PREFIXES = {
         "textures/gui/presets/",
         "textures/gui/title/",
-        "textures/gui/demo/",     
+        "textures/gui/demo/",
     };
 
     private static Field byPathField    = null;
@@ -41,7 +38,7 @@ public class TextureCacheEvictor {
         ticks = 0;
 
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null) return; // seulement en jeu, pas dans les menus
+        if (mc.level == null) return;
 
         TextureManager tm = mc.getTextureManager();
         if (tm == null) return;

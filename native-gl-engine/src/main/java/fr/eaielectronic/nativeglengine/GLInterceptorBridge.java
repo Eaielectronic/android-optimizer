@@ -2,21 +2,9 @@ package fr.eaielectronic.nativeglengine;
 
 import java.nio.IntBuffer;
 
-/**
- * Bridge JNI vers l'intercepteur GL natif (gl_interceptor.cpp + texture_manager.cpp).
- *
- * Architecture async pour la compression de textures :
- * 1. Le Mixin GlStateManagerMixin appelle submitAsyncCompress() sur le render thread
- * 2. Le C++ copie les pixels immédiatement et lance un worker thread ETC2
- * 3. Le résultat compressé est mis dans une queue MPSC (lock-free)
- * 4. drainCompressedQueue() est appelé chaque tick sur le GL thread
- *    → appelle glCompressedTexImage2D pour chaque résultat prêt
- */
 public final class GLInterceptorBridge {
-
     private static boolean installed = false;
 
-    // Stats (mises à jour depuis le natif ou incrémentées côté Java)
     private static long totalGLCalls = 0;
     private static long dedupedCalls = 0;
     private static long deferredTextures = 0;
@@ -26,8 +14,6 @@ public final class GLInterceptorBridge {
 
     private GLInterceptorBridge() {}
 
-    // ═══ Méthodes JNI natives — hooks legacy (PLT) ═══
-
     private static native boolean nativeInstallHooks();
     private static native void nativeUninstallHooks();
     private static native long nativeGetTotalGLCalls();
@@ -35,16 +21,6 @@ public final class GLInterceptorBridge {
     private static native long nativeGetDeferredTextures();
     private static native void nativeDrainTextureQueue(int maxUploads);
 
-    // ═══ Méthodes JNI natives — pipeline async (Java Mixin → C++) ═══
-
-    /**
-     * Soumet une texture pour compression async côté C++.
-     * Le C++ copie les pixels du IntBuffer immédiatement (zéro-copie via GetDirectBufferAddress),
-     * puis lance un worker thread pour la compression ETC2.
-     * Le résultat est mis dans la queue MPSC interne.
-     *
-     * @return true si la soumission a été acceptée (queue pas pleine, format OK)
-     */
     public static native boolean nativeSubmitAsyncCompress(
         int target, int level, int internalFormat,
         int width, int height, int border,
@@ -52,9 +28,6 @@ public final class GLInterceptorBridge {
         IntBuffer pixels
     );
 
-    /**
-     * Compression synchrone (bloquante).
-     */
     public static native boolean nativeCompressAndUploadSync(
         int target, int level, int internalFormat,
         int width, int height, int border,
@@ -62,28 +35,10 @@ public final class GLInterceptorBridge {
         IntBuffer pixels
     );
 
-    /**
-     * Drain la queue de résultats compressés.
-     * DOIT être appelé sur le GL thread (render thread).
-     * Appelle glCompressedTexImage2D pour chaque résultat prêt.
-     *
-     * @param maxUploads nombre max d'uploads par appel (ex: 3)
-     * @param maxTimeUs budget temps max en microsecondes (ex: 2000 = 2ms)
-     * @return nombre de textures effectivement uploadées
-     */
     public static native int nativeDrainCompressedQueue(int maxUploads, int maxTimeUs);
 
-    /**
-     * @return nombre de résultats compressés en attente dans la queue
-     */
     public static native int nativeGetPendingCount();
 
-    // ═══ API publique ═══
-
-    /**
-     * Installe les hooks GL legacy (PLT).
-     * Utile en complément des Mixins pour le state dedup et les stats.
-     */
     public static synchronized void install() {
         if (installed || !NativeLib.isLoaded()) return;
 
@@ -99,9 +54,6 @@ public final class GLInterceptorBridge {
         }
     }
 
-    /**
-     * Désinstalle les hooks GL legacy.
-     */
     public static synchronized void uninstall() {
         if (!installed) return;
 
@@ -112,12 +64,6 @@ public final class GLInterceptorBridge {
         } catch (UnsatisfiedLinkError ignored) {}
     }
 
-    /**
-     * Soumet une texture pour compression async.
-     * Appelé par GlStateManagerMixin sur le render thread.
-     *
-     * @return true si accepté → le Mixin doit ci.cancel()
-     */
     public static boolean submitAsyncCompress(
             int target, int level, int internalFormat,
             int width, int height, int border,
@@ -139,10 +85,6 @@ public final class GLInterceptorBridge {
         }
     }
 
-    /**
-     * Compression synchrone.
-     * Appelé par GlStateManagerMixin pour les petites textures en jeu.
-     */
     public static boolean compressAndUploadSync(
             int target, int level, int internalFormat,
             int width, int height, int border,
@@ -155,7 +97,6 @@ public final class GLInterceptorBridge {
                 format, type, pixels
             );
             if (accepted) {
-                // On incrémente asyncUploaded même si c'est sync pour garder la stat simple
                 asyncUploaded++;
             }
             return accepted;
@@ -164,11 +105,6 @@ public final class GLInterceptorBridge {
         }
     }
 
-    /**
-     * Drain la queue de textures compressées (appeler chaque tick sur le GL thread).
-     * @param maxUploads nombre max d'uploads (ex: 3)
-     * @param maxTimeUs budget temps max en µs (ex: 2000 = 2ms)
-     */
     public static void drainCompressedQueue(int maxUploads, int maxTimeUs) {
         if (!NativeLib.isLoaded()) return;
         try {
@@ -177,9 +113,6 @@ public final class GLInterceptorBridge {
         } catch (UnsatisfiedLinkError ignored) {}
     }
 
-    /**
-     * Drain la queue legacy de textures différées (ancien pipeline).
-     */
     public static void drainTextureQueue(int maxUploads) {
         if (!installed) return;
         try {
@@ -187,9 +120,6 @@ public final class GLInterceptorBridge {
         } catch (UnsatisfiedLinkError ignored) {}
     }
 
-    /**
-     * Met à jour les stats depuis le natif.
-     */
     public static void refreshStats() {
         if (!NativeLib.isLoaded()) return;
         try {
@@ -204,8 +134,6 @@ public final class GLInterceptorBridge {
     public static void incrementSubImageCount() {
         subImageCount++;
     }
-
-    // ═══ Getters ═══
 
     public static boolean isInstalled() { return installed; }
     public static long getTotalGLCalls() { return totalGLCalls; }

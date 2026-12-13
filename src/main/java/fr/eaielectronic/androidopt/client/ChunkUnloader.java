@@ -11,7 +11,6 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 @EventBusSubscriber(modid = AndroidOptMod.MODID, value = Dist.CLIENT)
 public class ChunkUnloader {
-
     private static final int INTERVAL = 1800;
     private static int ticks = 0;
 

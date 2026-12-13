@@ -13,10 +13,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
-
 @Mixin(targets = "net.minecraft.world.level.chunk.LevelChunk$BoundTickingBlockEntity")
 public class ServerBETickMixin {
-
     private static final double THROTTLE_DIST_SQ = 24.0 * 24.0;
     private static final int    THROTTLE_RATIO   = 4;
     private static final AtomicInteger globalTick = new AtomicInteger(0);
@@ -29,27 +27,24 @@ public class ServerBETickMixin {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
 
-        // Lit la position via l'interface TickingBlockEntity
         TickingBlockEntity self = (TickingBlockEntity) (Object) this;
         BlockPos pos = self.getPos();
         if (pos == null) return;
 
         if (mc.player.blockPosition().distSqr(pos) <= THROTTLE_DIST_SQ) return;
 
-        // Verifie les exceptions via le nom du type
         String type = self.getType();
         if (type != null) {
             String typeLower = type.toLowerCase();
-            if (typeLower.contains("furnace") || 
-                typeLower.contains("smoker") || 
-                typeLower.contains("hopper") || 
-                typeLower.contains("brewing") || 
+            if (typeLower.contains("furnace") ||
+                typeLower.contains("smoker") ||
+                typeLower.contains("hopper") ||
+                typeLower.contains("brewing") ||
                 typeLower.contains("spawner")) {
                 return;
             }
         }
 
-        // Skip 3 ticks sur 4
         if (globalTick.incrementAndGet() % THROTTLE_RATIO != 0) {
             ci.cancel();
         }

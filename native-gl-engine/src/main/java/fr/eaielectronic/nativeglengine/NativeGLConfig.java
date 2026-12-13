@@ -2,33 +2,24 @@ package fr.eaielectronic.nativeglengine;
 
 import net.neoforged.neoforge.common.ModConfigSpec;
 
-/**
- * Configuration NeoForge pour NativeGLEngine.
- * Fichier TOML généré dans config/nativeglengine-client.toml
- */
 public class NativeGLConfig {
-
     public static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
     public static final ModConfigSpec SPEC;
 
-    // ═══ Shader Compiler ═══
     public static final ModConfigSpec.BooleanValue SHADER_CACHE_ENABLED;
     public static final ModConfigSpec.BooleanValue ASYNC_COMPILATION;
     public static final ModConfigSpec.IntValue     COMPILER_THREADS;
 
-    // ═══ GL Hooks ═══
     public static final ModConfigSpec.BooleanValue GL_HOOKS_ENABLED;
     public static final ModConfigSpec.BooleanValue STATE_DEDUP;
     public static final ModConfigSpec.BooleanValue TEXTURE_THROTTLING;
     public static final ModConfigSpec.IntValue     MAX_TEXTURE_UPLOADS_PER_FRAME;
 
-    // ═══ Memory Manager ═══
     public static final ModConfigSpec.BooleanValue GPU_MEMORY_MONITOR;
     public static final ModConfigSpec.IntValue     GPU_PRESSURE_SOFT_PERCENT;
     public static final ModConfigSpec.IntValue     GPU_PRESSURE_HARD_PERCENT;
     public static final ModConfigSpec.IntValue     OFF_HEAP_ARENA_SIZE_MB;
 
-    // ═══ Debug ═══
     public static final ModConfigSpec.BooleanValue VERBOSE_LOG;
     public static final ModConfigSpec.BooleanValue SHOW_HUD;
 

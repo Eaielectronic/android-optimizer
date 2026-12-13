@@ -8,10 +8,8 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
-
 @EventBusSubscriber(modid = AndroidOptMod.MODID, value = Dist.CLIENT)
 public class RenderScaleManager {
-
     public static final float RENDER_SCALE = 0.75f;
 
     private static boolean warnedOnce = false;
@@ -34,9 +32,7 @@ public class RenderScaleManager {
         } else {
             if (!scaleApplied) {
                 scaleApplied = true;
-                // Logique simplifiee de fallback
                 AndroidOptMod.LOGGER.info("[AndroidOpt] RenderScale actif (fallback)");
-                // Ici on pourrait modifier mc.getWindow() mais ce sera developpe plus tard
             }
         }
     }

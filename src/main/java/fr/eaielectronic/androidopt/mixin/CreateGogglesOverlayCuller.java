@@ -10,11 +10,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-
 @Mixin(targets = "com.simibubi.create.content.equipment.goggles.GoggleOverlayRenderer",
        remap = false)
 public class CreateGogglesOverlayCuller {
-
     private static final double MAX_DIST_SQ = 8.0 * 8.0;
 
     @Inject(
@@ -26,7 +24,6 @@ public class CreateGogglesOverlayCuller {
     )
     private static void androidopt$cullDistantGoggleOverlay(
             GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
-
         if (!ConfigGuard.isReady() || !ConfigGuard.getBool(OptConfig.CREATE_BER_CULLER, true)) return;
 
         Minecraft mc = Minecraft.getInstance();

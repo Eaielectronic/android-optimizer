@@ -8,10 +8,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-
 @Mixin(SectionBufferBuilderPool.class)
 public class SectionBufferMixin {
-
     private static final int MAX_BUFFERS_ANDROID = 4;
 
     @Inject(
@@ -23,7 +21,6 @@ public class SectionBufferMixin {
     private static void androidopt$limitPoolSize(
             int bufferCount,
             CallbackInfoReturnable<SectionBufferBuilderPool> cir) {
-
         if (!AndroidDetector.IS_ANDROID) return;
 
         if (bufferCount > MAX_BUFFERS_ANDROID) {

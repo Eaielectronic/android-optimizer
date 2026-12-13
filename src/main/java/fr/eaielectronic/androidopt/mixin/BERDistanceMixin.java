@@ -15,10 +15,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-
 @Mixin(BlockEntityRenderDispatcher.class)
 public class BERDistanceMixin {
-
     private static final String[] DECORATIVE_SUFFIXES = {
         "SeatBlockEntity", "PlacardBlockEntity", "ToolboxBlockEntity",
         "TrainHatBlockEntity", "ItemVaultBlockEntity", "DisplayLinkBlockEntity",
@@ -35,7 +33,6 @@ public class BERDistanceMixin {
             PoseStack poseStack,
             MultiBufferSource bufferSource,
             CallbackInfo ci) {
-
         if (!ConfigGuard.isReady()) return;
 
         var pos = blockEntity.getBlockPos();
@@ -65,6 +62,5 @@ public class BERDistanceMixin {
                 }
             }
         }
-
     }
 }

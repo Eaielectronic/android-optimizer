@@ -1,10 +1,8 @@
 package fr.eaielectronic.androidopt.client;
 
-import fr.eaielectronic.androidopt.AndroidDetector;
 import fr.eaielectronic.androidopt.AndroidOptMod;
 import fr.eaielectronic.androidopt.ConfigGuard;
 import fr.eaielectronic.androidopt.OptConfig;
-import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -12,11 +10,10 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 @EventBusSubscriber(modid = AndroidOptMod.MODID, value = Dist.CLIENT)
 public class MemoryWatchdog {
-
     private static int ticks = 0;
     private static int consecutiveHighHeap = 0;
     public static int preventiveGcCount = 0;
-    
+
     private static Boolean isFerriteLoaded = null;
     private static long lastSoftPurgeMs = 0;
 
@@ -32,7 +29,6 @@ public class MemoryWatchdog {
             ? ConfigGuard.getInt(OptConfig.GC_CHECK_INTERVAL, 100)
             : 100;
 
-        // En mode CRITICAL, on force un check chaque tick
         if (FrameBudgetManager.isCritical()) {
             checkInterval = 1;
         }
@@ -56,7 +52,6 @@ public class MemoryWatchdog {
             ? ConfigGuard.getInt(OptConfig.GC_CRITICAL_PERCENT, 88) / 100.0
             : 0.88;
 
-        // Force l'adaptation si l'utilisateur a laisse la valeur par defaut de 65 qui est trop agressive
         if (softThreshold <= 0.65) {
             softThreshold = defaultThreshold / 100.0;
         }
@@ -68,37 +63,30 @@ public class MemoryWatchdog {
         if (ratio >= hardThreshold) {
             consecutiveHighHeap++;
             preventiveGcCount++;
-            
-            // L'utilisateur l'a demandé : quand la Heap est vraiment trop haute (Critical), 
-            // on FORCE un System.gc() bloquant pour éviter le crash OOM brutal d'Android.
+
             long now = System.currentTimeMillis();
-            if (now - lastSoftPurgeMs >= 3000) { 
+            if (now - lastSoftPurgeMs >= 3000) {
                 lastSoftPurgeMs = now;
                 AndroidOptMod.LOGGER.warn("[AndroidOpt] HEAP CRITIQUE ({}%). Déclenchement du GC d'urgence anti-crash !", String.format("%.0f", ratio * 100));
                 CreateCacheCleanupHandler.forceCacheCleanup();
                 TextureCacheEvictor.forceEvict();
-                
-                // Libération de la mémoire native via jemalloc mallopt(M_PURGE)
-                fr.eaielectronic.androidopt.memory.NativeEngineBridge.purgeNativeMemory();
-                
-                System.gc(); // <-- Le fameux GC préventif anti-crash
-            }
 
+                fr.eaielectronic.androidopt.memory.NativeEngineBridge.purgeNativeMemory();
+
+                System.gc();
+            }
         } else if (ratio >= softThreshold || FrameBudgetManager.isCritical()) {
             consecutiveHighHeap = 0;
-            // Ne pas forcer le GC manuellement pour eviter de bloquer le thread.
-            // On declenche plutot un nettoyage intelligent des caches !
             long now = System.currentTimeMillis();
-            if (now - lastSoftPurgeMs >= 5000) { // Executer au max toutes les 5 secondes
+            if (now - lastSoftPurgeMs >= 5000) {
                 lastSoftPurgeMs = now;
                 AndroidOptMod.LOGGER.debug(
                     "[AndroidOpt] Heap {}/{} MB ({}%) — Purge intelligente des caches",
                     usedMB, maxMB, String.format("%.0f", ratio * 100));
-                
+
                 CreateCacheCleanupHandler.forceCacheCleanup();
                 TextureCacheEvictor.forceEvict();
-                
-                // Libération de la mémoire native via jemalloc mallopt(M_PURGE)
+
                 fr.eaielectronic.androidopt.memory.NativeEngineBridge.purgeNativeMemory();
             }
         } else {

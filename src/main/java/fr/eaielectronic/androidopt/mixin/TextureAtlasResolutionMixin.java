@@ -9,7 +9,6 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 @Mixin(SpriteContents.class)
 public class TextureAtlasResolutionMixin {
-
     private static boolean androidopt$enabled() {
         return fr.eaielectronic.androidopt.ConfigGuard.isReady()
             && fr.eaielectronic.androidopt.OptConfig.TEXTURE_DOWNSCALE_ENABLED.get()

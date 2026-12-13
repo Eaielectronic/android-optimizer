@@ -12,7 +12,6 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 @EventBusSubscriber(modid = AndroidOptMod.MODID, value = Dist.CLIENT)
 public class EntityThrottler {
-
     private static final double THROTTLE_DIST_SQ = 32.0 * 32.0;
     private static final int    SCAN_INTERVAL    = 20;
 

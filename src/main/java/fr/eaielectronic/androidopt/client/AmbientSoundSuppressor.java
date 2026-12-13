@@ -11,11 +11,9 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
 
-
 @EventBusSubscriber(modid = AndroidOptMod.MODID, value = Dist.CLIENT)
 public class AmbientSoundSuppressor {
-
-    private static final int CHECK_INTERVAL = 200; // 10s
+    private static final int CHECK_INTERVAL = 200;
     private static int ticks = 0;
     private static boolean applied = false;
     private static double originalAmbient = -1;
@@ -53,7 +51,7 @@ public class AmbientSoundSuppressor {
 
         String path = sound.getLocation().getPath();
         if (path.startsWith("ambient.cave") || path.startsWith("ambient.underwater")) {
-            event.setSound(null); // annule le son
+            event.setSound(null);
         }
     }
 
@@ -65,16 +63,12 @@ public class AmbientSoundSuppressor {
             return;
         }
 
-        // Sauvegarde les volumes originaux
         originalAmbient = mc.options.getSoundSourceVolume(SoundSource.AMBIENT);
         originalWeather = mc.options.getSoundSourceVolume(SoundSource.WEATHER);
         originalMusic   = mc.options.getSoundSourceVolume(SoundSource.MUSIC);
 
-        // Coupe AMBIENT (cave sounds, sons de biome)
         setVolume(mc, SoundSource.AMBIENT, 0.0);
-        // Coupe WEATHER (pluie, tonnerre)
         setVolume(mc, SoundSource.WEATHER, 0.0);
-        // Reduit MUSIC a 30%
         if (originalMusic > 0.3) {
             setVolume(mc, SoundSource.MUSIC, 0.3);
         }
@@ -91,7 +85,7 @@ public class AmbientSoundSuppressor {
         if (originalMusic >= 0)   setVolume(mc, SoundSource.MUSIC, originalMusic);
         mc.options.save();
         AndroidOptMod.LOGGER.info("[AndroidOpt] AmbientSoundSuppressor : volumes originaux restaures.");
-        
+
         originalAmbient = -1;
         originalWeather = -1;
         originalMusic = -1;

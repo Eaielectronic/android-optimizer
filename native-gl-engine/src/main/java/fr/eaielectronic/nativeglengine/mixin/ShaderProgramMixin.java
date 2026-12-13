@@ -14,22 +14,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.io.InputStream;
 
-/**
- * Mixin qui intercepte la compilation de shaders dans Minecraft.
- * 
- * Cible : com.mojang.blaze3d.shaders.Program (Mojang Mappings NeoForge 1.21.1)
- * 
- * Fonctionnement :
- * 1. Hash SHA-256 du source GLSL + contexte hardware
- * 2. Vérification cache L1 (mémoire, ~1µs) → retour immédiat si trouvé
- * 3. Vérification cache L2 (disque, ~5ms) → retour si trouvé
- * 4. Si pas en cache et natif disponible → compilation async + placeholder
- * 5. Si pas de natif → laisser Minecraft compiler normalement (passthrough)
- */
 @Mixin(Program.class)
 public class ShaderProgramMixin {
-
-    // Compteurs pour les stats HUD
     private static int cacheHitsMemory = 0;
     private static int cacheHitsDisk = 0;
     private static int cacheMisses = 0;
@@ -69,12 +55,11 @@ public class ShaderProgramMixin {
                 return processedLines;
             }
         } catch (Exception e) {
-            // Config pas encore prête
         }
 
         String name = currentShaderName.get();
         Integer typeOrdinal = currentShaderType.get();
-        
+
         if (name == null || typeOrdinal == null) {
             return processedLines;
         }
@@ -85,7 +70,7 @@ public class ShaderProgramMixin {
         java.util.List<String> translatedLines = new java.util.ArrayList<>();
         boolean precisionAdded = false;
         boolean glHooksEnabled = false;
-        
+
         try {
             glHooksEnabled = fr.eaielectronic.nativeglengine.NativeGLConfig.GL_HOOKS_ENABLED.get();
         } catch (Exception ignored) {}
@@ -109,12 +94,10 @@ public class ShaderProgramMixin {
 
         String glslSource = String.join("\n", translatedLines);
 
-        // ═══ Étape 1 : Hash SHA-256 ═══
         String driverVersion = ShaderCompilerBridge.getDriverVersion();
         String socName = AndroidOptBridge.getSocName();
         String hash = ShaderCacheManager.computeHash(glslSource, socName, driverVersion);
 
-        // ═══ Étape 2 : Lancement compilation Async ═══
         if (NativeLib.isLoaded()) {
             try {
                 if (fr.eaielectronic.nativeglengine.NativeGLConfig.ASYNC_COMPILATION.get()) {
@@ -133,11 +116,6 @@ public class ShaderProgramMixin {
         return translatedLines;
     }
 
-
-    // ═══ Getters pour les stats ═══
-    // IMPORTANT : dans un Mixin, toute méthode statique non annotée @Inject
-    // doit être private, sinon elle entre en conflit avec la classe cible
-    // (com.mojang.blaze3d.shaders.Program) et provoque un crash au démarrage.
     private static int getCacheHitsMemory() { return cacheHitsMemory; }
     private static int getCacheHitsDisk() { return cacheHitsDisk; }
     private static int getCacheMisses() { return cacheMisses; }

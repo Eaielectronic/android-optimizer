@@ -11,7 +11,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(FontSet.class)
 public class FontSetMixin {
-
     @Inject(method = "getGlyphInfo", at = @At("HEAD"))
     private void androidopt$onGetGlyphInfo(int codepoint, boolean filterFishy, CallbackInfoReturnable<GlyphInfo> cir) {
         if (OptConfig.isActive() && OptConfig.LAZY_FONTS.get()) {

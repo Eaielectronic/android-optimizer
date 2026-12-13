@@ -9,7 +9,6 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
 public class SodiumCompanion {
-
     private static boolean initialized = false;
 
     public static void init() {
@@ -20,7 +19,6 @@ public class SodiumCompanion {
         if (!hasSodium) return;
 
         try {
-            // Tentative d'accès aux options Sodium via réflexion pour éviter une dépendance dure
             Class<?> sodiumClass = Class.forName("me.jellysquid.mods.sodium.client.SodiumClientMod");
             Method optionsMethod = sodiumClass.getMethod("options");
             Object sodiumOptions = optionsMethod.invoke(null);
@@ -28,7 +26,6 @@ public class SodiumCompanion {
             if (sodiumOptions != null) {
                 Class<?> optionsClass = sodiumOptions.getClass();
 
-                // setAnimateOnlyVisibleTextures
                 try {
                     Field animateOnlyVisibleTexturesField = getFieldIgnoreCase(optionsClass, "animateOnlyVisibleTextures");
                     if (animateOnlyVisibleTexturesField != null) {
@@ -38,7 +35,6 @@ public class SodiumCompanion {
                     }
                 } catch (Exception ignored) {}
 
-                // setChunkRenderThreads
                 try {
                     SocProfile profile = SocDetector.DETECTED_PROFILE;
                     int optimalThreads = Math.max(1, profile.bigCoreCount - 1);

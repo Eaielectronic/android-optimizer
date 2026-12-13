@@ -17,21 +17,19 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class AndroidOptSodiumPage {
-
     public static class AndroidOptStorage implements OptionStorage<Object> {
         public static final AndroidOptStorage INSTANCE = new AndroidOptStorage();
         @Override public Object getData() { return this; }
-        @Override public void save() { 
+        @Override public void save() {
             OptConfig.SPEC.save();
         }
     }
 
     public static OptionPage createPage() {
         List<OptionGroup> groups = new ArrayList<>();
-        
-        // --- PERFORMANCE GROUP ---
+
         OptionGroup.Builder perfGroup = OptionGroup.createBuilder();
-        
+
         perfGroup.add(OptionImpl.createBuilder(Integer.class, AndroidOptStorage.INSTANCE)
             .setName(Component.literal("Render Distance"))
             .setTooltip(Component.literal("Render distance forced at startup, in chunks. 0 keeps your own setting. Lower = more FPS."))
@@ -43,7 +41,7 @@ public class AndroidOptSodiumPage {
             .setImpact(OptionImpact.HIGH)
             .build()
         );
-        
+
         perfGroup.add(OptionImpl.createBuilder(Integer.class, AndroidOptStorage.INSTANCE)
             .setName(Component.literal("BER Cull Distance"))
             .setTooltip(Component.literal("Block entities (including Create machines) farther than this many blocks are hidden. Lower = more FPS, but machines stop animating sooner."))
@@ -80,7 +78,6 @@ public class AndroidOptSodiumPage {
 
         groups.add(perfGroup.build());
 
-        // --- TOGGLES GROUP ---
         OptionGroup.Builder toggleGroup = OptionGroup.createBuilder();
 
         toggleGroup.add(OptionImpl.createBuilder(Boolean.class, AndroidOptStorage.INSTANCE)
@@ -153,7 +150,6 @@ public class AndroidOptSodiumPage {
 
         groups.add(toggleGroup.build());
 
-        // --- THERMAL GROUP ---
         OptionGroup.Builder thermalGroup = OptionGroup.createBuilder();
 
         thermalGroup.add(OptionImpl.createBuilder(Integer.class, AndroidOptStorage.INSTANCE)
@@ -180,7 +176,6 @@ public class AndroidOptSodiumPage {
 
         groups.add(thermalGroup.build());
 
-        // --- NATIVE GL ENGINE GROUP (CONDITIONNEL) ---
         if (ModList.get().isLoaded("nativeglengine")) {
             OptionGroup.Builder nativeGlGroup = OptionGroup.createBuilder();
 

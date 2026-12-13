@@ -8,19 +8,16 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
-
 public class ArmThreadAffinity {
-
     private static final String BIG_CORES_MASK = "f0";
     private static final String ALL_CORES_MASK = "ff";
 
     private static boolean applied = false;
 
-    
     public static void applyToCurrentThread() {
         if (!AndroidDetector.IS_ANDROID) return;
         if (applied) return;
-        applied = true; 
+        applied = true;
 
         long tid = getLinuxTid();
         if (tid < 0) {
@@ -44,7 +41,6 @@ public class ArmThreadAffinity {
         }
     }
 
-    
     private static long getLinuxTid() {
         try {
             Path taskDir = Paths.get("/proc/self/task");
@@ -76,17 +72,15 @@ public class ArmThreadAffinity {
             for (File tidDir : tidDirs) {
                 try {
                     long tid = Long.parseLong(tidDir.getName());
-                    if (tid == pid) return tid; // thread principal
+                    if (tid == pid) return tid;
                 } catch (Exception ignored) {}
             }
-
         } catch (Exception e) {
             AndroidOptMod.LOGGER.debug("[AndroidOpt] ArmThreadAffinity : erreur lecture TID : {}", e.getMessage());
         }
         return -1;
     }
 
-    
     private static boolean tryTaskset(String mask, String tid) {
         if (!fr.eaielectronic.androidopt.AndroidDetector.IS_ANDROID) return false;
         try {

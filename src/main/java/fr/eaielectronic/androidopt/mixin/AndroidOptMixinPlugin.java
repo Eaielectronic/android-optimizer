@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Set;
 
 public class AndroidOptMixinPlugin implements IMixinConfigPlugin {
-
     private boolean shouldApplySodiumMixin = false;
 
     @Override

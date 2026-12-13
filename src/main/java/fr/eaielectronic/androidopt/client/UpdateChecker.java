@@ -19,7 +19,6 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 
 public final class UpdateChecker {
-
     private static final String JSON_URL =
         "https://raw.githubusercontent.com/Eaielectronic/android-optimizer/main/latest.json";
     private static final String DEFAULT_PAGE = "https://modrinth.com/mod/android-optimizer";

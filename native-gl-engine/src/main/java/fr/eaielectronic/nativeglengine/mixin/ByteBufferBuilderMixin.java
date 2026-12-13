@@ -14,7 +14,6 @@ import java.nio.ByteBuffer;
 
 @Mixin(ByteBufferBuilder.class)
 public class ByteBufferBuilderMixin {
-
     @Shadow long pointer;
     @Shadow private int capacity;
 
@@ -45,9 +44,7 @@ public class ByteBufferBuilderMixin {
                 this.nativegl$offHeapBuffer = newBuf;
                 this.pointer = newPtr;
                 this.capacity = newSize;
-                
-                // Note: La méthode resize originale met à jour this.capacity, 
-                // mais on a 'cancellable = true', donc on doit le faire nous-même.
+
                 ci.cancel();
             }
         }
@@ -59,8 +56,6 @@ public class ByteBufferBuilderMixin {
             NativeBufferManager.freeCustom(this.nativegl$offHeapBuffer);
             this.nativegl$offHeapBuffer = null;
             this.pointer = 0L;
-            // On ne peut pas facilement reset this.generation (private), mais ce n'est pas grave
-            // car la méthode cancel() empêchera l'appel à allocator.free().
             ci.cancel();
         }
     }

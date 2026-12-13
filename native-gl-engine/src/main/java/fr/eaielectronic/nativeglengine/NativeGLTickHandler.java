@@ -5,49 +5,34 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
-/**
- * Tick handler client pour NativeGLEngine.
- * 
- * Responsabilités :
- * - Drainer la queue de textures différées entre les frames
- * - Surveiller la pression mémoire GPU (toutes les 100 ticks)
- * - Mettre à jour les stats GL hooks (toutes les 200 ticks)
- */
 @EventBusSubscriber(modid = NativeGLEngineMod.MOD_ID, value = Dist.CLIENT)
 public class NativeGLTickHandler {
-
     private static int ticks = 0;
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         ticks++;
 
-        // ═══ Activer le flag après l'initialisation des mods ═══
         if (!NativeEngineState.renderingReady && ticks > 5) {
             NativeEngineState.renderingReady = true;
         }
 
-        // ═══ Chaque tick : drain texture queues ═══
         if (NativeLib.isLoaded()) {
             try {
                 int maxUploads = NativeGLConfig.MAX_TEXTURE_UPLOADS_PER_FRAME.get();
 
-                // Pipeline async (Java Mixin → C++ compression → GL upload)
-                GLInterceptorBridge.drainCompressedQueue(maxUploads, 2000); // 2ms budget
+                GLInterceptorBridge.drainCompressedQueue(maxUploads, 2000);
 
-                // Pipeline legacy PLT (si les hooks natifs sont installés)
                 if (GLInterceptorBridge.isInstalled()) {
                     GLInterceptorBridge.drainTextureQueue(maxUploads);
                 }
             } catch (Exception ignored) {}
         }
 
-        // ═══ Toutes les 100 ticks (~5s) : monitoring mémoire GPU ═══
         if (ticks % 100 == 0) {
             monitorGPUMemory();
         }
 
-        // ═══ Toutes les 200 ticks (~10s) : refresh stats GL hooks ═══
         if (ticks % 200 == 0) {
             GLInterceptorBridge.refreshStats();
         }
@@ -64,7 +49,6 @@ public class NativeGLTickHandler {
 
         MemoryReport report = NativeMemoryBridge.getReport();
 
-        // ═══ Logs verbeux si activé ═══
         boolean verbose = false;
         if (AndroidOptBridge.isAndroidOptPresent()) {
             verbose = AndroidOptBridge.isVerboseLogActive();
@@ -100,12 +84,10 @@ public class NativeGLTickHandler {
                 ShaderCacheManager.getMemoryCacheSize(),
                 ShaderCacheManager.getDiskCacheSize()
             );
-            
-            // Envoyer la verbosité au layer natif C++
+
             NativeMemoryBridge.setVerboseLogging(verbose);
         }
 
-        // Sync des configs C++ dynamiques
         if (AndroidOptBridge.isAndroidOptPresent()) {
             NativeMemoryBridge.updateConfig(
                 AndroidOptBridge.getGpuBudgetPercent(),
@@ -114,7 +96,6 @@ public class NativeGLTickHandler {
             );
         }
 
-        // ═══ Status périodique toutes les 600 ticks (~30s) ═══
         if (ticks % 600 == 0) {
             NativeGLEngineMod.LOGGER.info(
                 "[NativeGLEngine] Status | Renderer={} | SysAvail={}MB | GPU={}% | Temp={}°C | " +
@@ -140,21 +121,18 @@ public class NativeGLTickHandler {
         }
 
         if (report.gpuPressure() >= hardThreshold) {
-            // Cleanup agressif
             NativeGLEngineMod.LOGGER.warn(
                 "[NativeGLEngine] GPU pressure CRITICAL {}% — aggressive cleanup",
                 report.gpuPressurePercent());
             System.gc();
             ShaderCacheManager.trimMemoryCache();
         } else if (report.gpuPressure() >= softThreshold) {
-            // Cleanup doux
             NativeGLEngineMod.LOGGER.debug(
                 "[NativeGLEngine] GPU pressure {}% — soft cleanup",
                 report.gpuPressurePercent());
             System.gc();
         }
 
-        // Thermal monitoring (si connecté à Android Optimizer, utiliser ses seuils)
         if (report.tempCelsius() > 0) {
             int warningTemp = AndroidOptBridge.isAndroidOptPresent()
                 ? AndroidOptBridge.getThermalWarningTemp() : 99;

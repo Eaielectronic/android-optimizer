@@ -6,16 +6,10 @@ import org.lwjgl.openal.AL10;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
- * Pool de buffers OpenAL.
- *
- * Évite le churn d'allocation/libération de buffers natifs OpenAL
- * lors de la lecture fréquente de sons dans Minecraft.
- */
 public class AudioPoolBridge {
     private static final Logger LOGGER = LoggerFactory.getLogger("AndroidOpt");
     private static final Queue<Integer> FREE_BUFFERS = new ConcurrentLinkedQueue<>();
-    private static final int MAX_POOL_SIZE = 128; // Limite pour ne pas consommer trop de VRAM OpenAL
+    private static final int MAX_POOL_SIZE = 128;
 
     public static int getBuffer() {
         Integer id = FREE_BUFFERS.poll();

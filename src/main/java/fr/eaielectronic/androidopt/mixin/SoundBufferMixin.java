@@ -8,7 +8,6 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 
 @Mixin(SoundBuffer.class)
 public class SoundBufferMixin {
-
     @Redirect(
         method = "getAlBuffer",
         at = @At(value = "INVOKE", target = "Lorg/lwjgl/openal/AL10;alGenBuffers:([I)V"),

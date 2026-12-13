@@ -10,11 +10,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.lang.reflect.Field;
 import java.util.Map;
 
-
 @Mixin(targets = "com.simibubi.create.foundation.ponder.CreatePonderPlugin",
        remap = false)
 public class PonderCacheClearMixin {
-
     @Inject(
         method = "register",
         at = @At("RETURN"),

@@ -10,7 +10,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(ResourceLocation.class)
 public class ResourceLocationInternMixin {
-
     @ModifyVariable(method = "<init>(Ljava/lang/String;Ljava/lang/String;Lnet/minecraft/resources/ResourceLocation$Dummy;)V", at = @At("HEAD"), ordinal = 0, argsOnly = true)
     private static String androidopt$internNamespace(String namespace) {
         return namespace != null ? namespace.intern() : null;

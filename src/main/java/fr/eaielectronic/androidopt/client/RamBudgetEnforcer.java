@@ -10,9 +10,8 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 @EventBusSubscriber(modid = AndroidOptMod.MODID, value = Dist.CLIENT)
 public class RamBudgetEnforcer {
-
     private static final long NATIVE_OVERHEAD_MB = 250;
-    private static final int RECHECK_INTERVAL = 6000; // 5 minutes
+    private static final int RECHECK_INTERVAL = 6000;
 
     private static int ticks = 0;
 

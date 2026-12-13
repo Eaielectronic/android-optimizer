@@ -8,39 +8,30 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
-
 @EventBusSubscriber(modid = AndroidOptMod.MODID, value = Dist.CLIENT)
 public class FrameBudgetManager {
-
     public enum BudgetLevel { NORMAL, REDUCED, LOW, CRITICAL }
 
-    // Seuils en nanosecondes
-    private static final long THRESHOLD_REDUCED  = 33_000_000L;  // 33ms
-    private static final long THRESHOLD_LOW      = 50_000_000L;  // 50ms
-    private static final long THRESHOLD_CRITICAL = 100_000_000L; // 100ms
+    private static final long THRESHOLD_REDUCED  = 33_000_000L;
+    private static final long THRESHOLD_LOW      = 50_000_000L;
+    private static final long THRESHOLD_CRITICAL = 100_000_000L;
 
-    // Moyenne glissante sur 10 frames
     private static final int   WINDOW_SIZE = 10;
     private static final long[] frameTimes = new long[WINDOW_SIZE];
     private static int frameIndex = 0;
     private static long frameStartNano = 0L;
 
-    
     public static volatile BudgetLevel currentLevel = BudgetLevel.NORMAL;
 
-    // Distance de rendu originale (avant réduction d'urgence)
     private static int originalRenderDistance = -1;
     private static boolean renderDistanceReduced = false;
 
-    // Log périodique
     private static int logTick = 0;
 
-    
     public static void onFrameStart() {
         frameStartNano = System.nanoTime();
     }
 
-    
     public static void onFrameEnd() {
         if (frameStartNano == 0L) return;
 
@@ -48,7 +39,6 @@ public class FrameBudgetManager {
         frameTimes[frameIndex % WINDOW_SIZE] = frameTime;
         frameIndex++;
 
-        // Calcule la moyenne glissante
         long sum = 0;
         int count = Math.min(frameIndex, WINDOW_SIZE);
         for (int i = 0; i < count; i++) {
@@ -56,7 +46,6 @@ public class FrameBudgetManager {
         }
         long avgFrameTime = sum / count;
 
-        // Met à jour le niveau de budget
         BudgetLevel newLevel;
         if (avgFrameTime >= THRESHOLD_CRITICAL || ThermalMonitor.isCritical()) {
             newLevel = BudgetLevel.CRITICAL;
@@ -76,22 +65,18 @@ public class FrameBudgetManager {
         }
     }
 
-    
     public static boolean shouldCullDistantBER() {
         return currentLevel != BudgetLevel.NORMAL;
     }
 
-    
     public static boolean shouldThrottleEntities() {
         return currentLevel == BudgetLevel.LOW || currentLevel == BudgetLevel.CRITICAL;
     }
 
-    
     public static boolean isCritical() {
         return currentLevel == BudgetLevel.CRITICAL;
     }
 
-    
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         if (!OptConfig.isActive()) return;
@@ -116,7 +101,6 @@ public class FrameBudgetManager {
         if (mc.level == null || mc.player == null) return;
 
         if (currentLevel == BudgetLevel.CRITICAL) {
-            // Sauvegarde la distance originale
             if (originalRenderDistance < 0) {
                 originalRenderDistance = mc.options.renderDistance().get();
             }
@@ -142,7 +126,6 @@ public class FrameBudgetManager {
         }
     }
 
-    
     public static String getBudgetLevelDisplay() {
         return switch (currentLevel) {
             case NORMAL   -> "§aNORMAL";

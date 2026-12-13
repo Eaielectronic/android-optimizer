@@ -7,10 +7,8 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
-
 @EventBusSubscriber(modid = AndroidOptMod.MODID, value = Dist.CLIENT)
 public class ServerModeDetector {
-
     public enum Mode { SOLO, REMOTE_SERVER, UNKNOWN }
 
     public static volatile Mode currentMode = Mode.UNKNOWN;
@@ -24,7 +22,6 @@ public class ServerModeDetector {
     @SubscribeEvent
     public static void onPlayerLogin(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingIn event) {
         detectMode(Minecraft.getInstance());
-        // Forcer le GC + purge texture tout de suite avant l'arrivee massive des chunks
         System.gc();
         AndroidOptMod.LOGGER.info("[AndroidOpt] ServerModeDetector : Connexion detectee, garbage collection preventif effectue.");
     }

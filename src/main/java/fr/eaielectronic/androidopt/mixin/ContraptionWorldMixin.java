@@ -9,10 +9,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.lang.reflect.Field;
 
-
 @Mixin(targets = "com.simibubi.create.content.contraptions.Contraption", remap = false)
 public class ContraptionWorldMixin {
-
     private static Field worldField = null;
     private static boolean searched = false;
 
@@ -27,12 +25,10 @@ public class ContraptionWorldMixin {
                 for (Field f : clazz.getDeclaredFields()) {
                     String name = f.getName().toLowerCase();
                     Class<?> type = f.getType();
-                    
-                    if (Level.class.isAssignableFrom(type) || 
-                        type.getSimpleName().contains("World") || 
+
+                    if (Level.class.isAssignableFrom(type) ||
+                        type.getSimpleName().contains("World") ||
                         type.getSimpleName().contains("Level")) {
-                        
-                        // Ignorer les champs primitifs ou chaines
                         if (type.isPrimitive() || type == String.class) continue;
 
                         f.setAccessible(true);

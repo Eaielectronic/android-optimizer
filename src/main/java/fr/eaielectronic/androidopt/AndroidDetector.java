@@ -1,12 +1,8 @@
 package fr.eaielectronic.androidopt;
 
-
 public final class AndroidDetector {
-
-    
     public static final boolean IS_ANDROID;
 
-    
     public static final boolean IS_ARM64;
 
     static {
@@ -18,7 +14,7 @@ public final class AndroidDetector {
         IS_ANDROID = osVersion.contains("android")
                   || javaVendor.contains("android")
                   || javaVmName.contains("android")
-                  || javaVmName.contains("dalvik");   // fallback ART
+                  || javaVmName.contains("dalvik");
 
         IS_ARM64 = arch.equals("aarch64") || arch.equals("arm64");
 
@@ -27,7 +23,7 @@ public final class AndroidDetector {
                 "[AndroidOpt] Android ARM64={} détecté (os.version='{}', arch='{}')",
                 IS_ARM64, osVersion, arch);
 
-            StartupOptimizer.class.getName(); // force le chargement de la classe
+            StartupOptimizer.class.getName();
         }
     }
 

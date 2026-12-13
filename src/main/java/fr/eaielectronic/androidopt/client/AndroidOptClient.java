@@ -9,7 +9,6 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
 
 public class AndroidOptClient {
-
     public AndroidOptClient(IEventBus modEventBus, ModContainer modContainer) {
         modEventBus.addListener(this::onClientSetup);
 
@@ -17,7 +16,6 @@ public class AndroidOptClient {
             (container, modListScreen) -> new OptConfigScreen(modListScreen));
 
         NeoForge.EVENT_BUS.register(FrameBudgetManager.class);
-        // Nouveaux handlers P1/P2/P3
         NeoForge.EVENT_BUS.register(TextureCacheEvictor.class);
         NeoForge.EVENT_BUS.register(AmbientSoundSuppressor.class);
         NeoForge.EVENT_BUS.register(StaticBERBatcher.class);
@@ -26,7 +24,6 @@ public class AndroidOptClient {
         NeoForge.EVENT_BUS.register(ThermalMonitor.class);
         NeoForge.EVENT_BUS.register(UpdateChecker.class);
 
-        // Export du rapport de session a la deconnexion
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> {
             FreezeDebugger.exportReport();
         });
@@ -38,14 +35,12 @@ public class AndroidOptClient {
 
         if (!OptConfig.isActive()) return;
 
-        // Applique les options graphiques
         RenderOptimizer.apply(event);
 
-        // Optimisations JEI
         JeiCacheLimiter.apply();
 
         SodiumCompanion.init();
-        
+
         if (net.neoforged.fml.ModList.get().isLoaded("embeddium")) {
             fr.eaielectronic.androidopt.integration.sodium.EmbeddiumConfigRegistrar.register();
         }

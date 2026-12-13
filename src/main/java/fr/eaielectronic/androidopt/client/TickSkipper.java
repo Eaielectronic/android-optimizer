@@ -16,15 +16,12 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import java.util.HashSet;
 import java.util.Set;
 
-
 @EventBusSubscriber(modid = AndroidOptMod.MODID, value = Dist.CLIENT)
 public class TickSkipper {
+    private static final int    SCAN_INTERVAL = 10;
+    private static final int    SCAN_RADIUS   = 6;
+    private static final double THROTTLE_SQ   = 24.0 * 24.0;
 
-    private static final int    SCAN_INTERVAL = 10;   // toutes les 0.5s
-    private static final int    SCAN_RADIUS   = 6;    // chunks
-    private static final double THROTTLE_SQ   = 24.0 * 24.0; // 24 blocs
-
-    
     public static final Set<BlockPos> THROTTLED_POSITIONS = new HashSet<>();
 
     private static int ticks = 0;

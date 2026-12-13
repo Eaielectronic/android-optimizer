@@ -17,7 +17,6 @@ import java.util.UUID;
 
 @Mixin(Entity.class)
 public abstract class EntityNbtMixin {
-
     @Shadow public abstract UUID getUUID();
     @Shadow public abstract double distanceToSqr(Entity entity);
     @Shadow public abstract Level level();
@@ -34,13 +33,12 @@ public abstract class EntityNbtMixin {
     private void androidopt$onTick(CallbackInfo ci) {
         if (!fr.eaielectronic.androidopt.OptConfig.isActive() || !fr.eaielectronic.androidopt.OptConfig.NBT_OFFHEAP.get()) return;
         Entity self = (Entity) (Object) this;
-        if (self.level().isClientSide()) return; // Compresser uniquement côté serveur pour éviter les desynchs client
+        if (self.level().isClientSide()) return;
 
         androidopt$compressTickCooldown++;
         if (androidopt$compressTickCooldown < 100) return;
         androidopt$compressTickCooldown = 0;
 
-        // Calculer la distance au joueur le plus proche
         double nearestPlayerDistSqr = Double.MAX_VALUE;
         for (Player player : self.level().players()) {
             double distSqr = this.distanceToSqr(player);
@@ -49,15 +47,13 @@ public abstract class EntityNbtMixin {
             }
         }
 
-        double thresholdSqr = 64.0 * 64.0; // 64 blocs
+        double thresholdSqr = 64.0 * 64.0;
 
         if (androidopt$isNbtCompressed) {
-            // Si le joueur est proche, on décompresse
             if (nearestPlayerDistSqr < thresholdSqr) {
                 androidopt$decompressEntity();
             }
         } else {
-            // Si le joueur est loin, on compresse
             if (nearestPlayerDistSqr >= thresholdSqr && nearestPlayerDistSqr != Double.MAX_VALUE) {
                 androidopt$compressEntity();
             }
@@ -74,12 +70,9 @@ public abstract class EntityNbtMixin {
                 boolean success = NbtOffHeapCompressor.INSTANCE.compress(this.getUUID(), nbt);
                 if (success) {
                     this.androidopt$isNbtCompressed = true;
-                    // Vider les données internes lourdes (les balises NBT de l'entité)
-                    // On garde le strict minimum. La désérialisation restaurera tout.
                 }
             }
         } catch (Exception e) {
-            // Ignorer silencieusement pour éviter tout crash
         }
     }
 
@@ -92,13 +85,11 @@ public abstract class EntityNbtMixin {
                 this.load(nbt);
             }
         } catch (Exception e) {
-            // Ignorer
         } finally {
             this.androidopt$isNbtCompressed = false;
         }
     }
 
-    // Avant de sauvegarder l'entité, s'assurer qu'elle est décompressée
     @Inject(method = "saveWithoutId", at = @At("HEAD"))
     private void androidopt$beforeSave(CompoundTag compoundTag, CallbackInfoReturnable<CompoundTag> cir) {
         if (androidopt$isNbtCompressed) {
@@ -106,7 +97,6 @@ public abstract class EntityNbtMixin {
         }
     }
 
-    // Avant d'accéder au NBT via getPersistentData
     @Inject(method = "getPersistentData", at = @At("HEAD"))
     private void androidopt$beforeGetPersistentData(CallbackInfoReturnable<CompoundTag> cir) {
         if (androidopt$isNbtCompressed) {
@@ -114,7 +104,6 @@ public abstract class EntityNbtMixin {
         }
     }
 
-    // S'assurer de libérer l'off-heap lors du retrait de l'entité du monde
     @Inject(method = "remove", at = @At("HEAD"))
     private void androidopt$onRemove(net.minecraft.world.entity.Entity.RemovalReason reason, CallbackInfo ci) {
         NbtOffHeapCompressor.INSTANCE.remove(this.getUUID());

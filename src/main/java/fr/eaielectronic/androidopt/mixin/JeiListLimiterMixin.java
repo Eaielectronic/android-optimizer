@@ -9,11 +9,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
 
-
 @Mixin(targets = "mezz.jei.gui.ingredients.IngredientFilter",
        remap = false)
 public class JeiListLimiterMixin {
-
     private static final int MAX_VISIBLE_ITEMS = 200;
 
     @Inject(

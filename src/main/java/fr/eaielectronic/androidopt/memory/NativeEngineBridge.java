@@ -6,28 +6,12 @@ import org.slf4j.LoggerFactory;
 import java.lang.reflect.Method;
 import java.nio.ByteBuffer;
 
-/**
- * Pont de réflexion entre Android Optimizer et NativeGLEngine.
- *
- * Android Optimizer ne dépend PAS de NativeGLEngine (optionnel).
- * Ce bridge utilise la réflexion pour appeler les méthodes natives
- * si NativeGLEngine est installé. Sinon, toutes les méthodes retournent
- * des valeurs par défaut sans crash.
- *
- * Fonctionnalités exposées :
- * - Particules C++ (pool natif zéro-GC)
- * - Thermal Monitor (température CPU)
- * - Memory Purge (mallopt + madvise)
- * - LZ4 Compression (DirectByteBuffer)
- * - Thread Boost (P-Core affinity)
- */
 public class NativeEngineBridge {
     private static final Logger LOGGER = LoggerFactory.getLogger("AndroidOpt");
 
     private static boolean available = false;
     private static boolean checked = false;
 
-    // Méthodes natives cachées (résolues par réflexion une seule fois)
     private static Method m_spawnParticle;
     private static Method m_tickParticles;
     private static Method m_clearParticles;
@@ -44,10 +28,6 @@ public class NativeEngineBridge {
 
     private NativeEngineBridge() {}
 
-    /**
-     * Tente de résoudre la classe NativeLib de NativeGLEngine par réflexion.
-     * Appelé une seule fois au démarrage.
-     */
     public static synchronized void init() {
         if (checked) return;
         checked = true;
@@ -55,7 +35,6 @@ public class NativeEngineBridge {
         try {
             Class<?> nativeLib = Class.forName("fr.eaielectronic.nativeglengine.NativeLib");
 
-            // Vérifier que la lib est chargée
             Method isLoaded = nativeLib.getMethod("isLoaded");
             Boolean loaded = (Boolean) isLoaded.invoke(null);
             if (loaded == null || !loaded) {
@@ -63,7 +42,6 @@ public class NativeEngineBridge {
                 return;
             }
 
-            // Résoudre toutes les méthodes
             m_spawnParticle = nativeLib.getMethod("nativeSpawnParticle",
                     float.class, float.class, float.class,
                     float.class, float.class, float.class,
@@ -93,10 +71,7 @@ public class NativeEngineBridge {
         }
     }
 
-    /** @return true si NativeGLEngine est disponible avec la lib native chargée */
     public static boolean isAvailable() { return available; }
-
-    // ═══ Particules ═══
 
     public static int spawnParticle(float x, float y, float z,
                                      float vx, float vy, float vz,
@@ -123,8 +98,6 @@ public class NativeEngineBridge {
         try { return (int) m_getActiveParticleCount.invoke(null); } catch (Exception e) { return 0; }
     }
 
-    // ═══ Thermal ═══
-
     public static int getThermalLevel() {
         if (!available) return 0;
         try { return (int) m_getThermalLevel.invoke(null); } catch (Exception e) { return 0; }
@@ -135,8 +108,6 @@ public class NativeEngineBridge {
         try { return (int) m_getCpuTemperature.invoke(null); } catch (Exception e) { return -1; }
     }
 
-    // ═══ Memory ═══
-
     public static long purgeNativeMemory() {
         if (!available) return 0;
         try { return (long) m_purgeNativeMemory.invoke(null); } catch (Exception e) { return 0; }
@@ -146,8 +117,6 @@ public class NativeEngineBridge {
         if (!available) return -1;
         try { return (long) m_getSystemAvailableMemoryMB.invoke(null); } catch (Exception e) { return -1; }
     }
-
-    // ═══ LZ4 ═══
 
     public static int lz4CompressHC(ByteBuffer src, int srcLen, ByteBuffer dst, int level) {
         if (!available) return -1;
@@ -163,8 +132,6 @@ public class NativeEngineBridge {
         if (!available) return srcLen + 16;
         try { return (int) m_lz4CompressBound.invoke(null, srcLen); } catch (Exception e) { return srcLen + 16; }
     }
-
-    // ═══ Thread Boost ═══
 
     public static int boostCurrentThread() {
         if (!available) return -1;

@@ -17,7 +17,6 @@ import java.util.Map;
 
 @EventBusSubscriber(modid = AndroidOptMod.MODID, value = Dist.CLIENT)
 public class ParticleKiller {
-
     private static final int MAX_PARTICLES  = 50;
     private static final int CHECK_INTERVAL = 100;
 

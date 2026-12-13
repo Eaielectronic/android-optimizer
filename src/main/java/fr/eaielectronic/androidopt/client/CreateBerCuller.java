@@ -15,25 +15,20 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import java.util.HashSet;
 import java.util.Set;
 
-
 @EventBusSubscriber(modid = AndroidOptMod.MODID, value = Dist.CLIENT)
 public class CreateBerCuller {
-
-    
-    public static final int BER_CULL_DISTANCE = 16; // default, overridden by config
+    public static final int BER_CULL_DISTANCE = 16;
     public static double BER_CULL_DIST_SQ = (double) BER_CULL_DISTANCE * BER_CULL_DISTANCE;
 
-    
     public static final Set<BlockPos> CULLED_POSITIONS = new HashSet<>();
 
-    private static final int UPDATE_INTERVAL = 10; // toutes les 10 frames
+    private static final int UPDATE_INTERVAL = 10;
     private static int frameCount = 0;
-
 
     @SubscribeEvent
     public static void onRenderLevelPre(RenderLevelStageEvent event) {
         if (!OptConfig.isActive()) return;
-        if (!net.neoforged.fml.ModList.get().isLoaded("create")) return; // Skip if Create not present
+        if (!net.neoforged.fml.ModList.get().isLoaded("create")) return;
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY) return;
 
         frameCount++;
@@ -44,16 +39,14 @@ public class CreateBerCuller {
 
         CULLED_POSITIONS.clear();
 
-        // Read configurable distance
         int cullDist = fr.eaielectronic.androidopt.ConfigGuard.getInt(OptConfig.BER_CULL_DISTANCE, 16);
-        
-        // Reduire dynamiquement si le jeu rame
+
         if (FrameBudgetManager.currentLevel == FrameBudgetManager.BudgetLevel.CRITICAL) {
-            cullDist = 4; // Culling tres agressif a 4 blocs pour sauver les FPS
+            cullDist = 4;
         } else if (FrameBudgetManager.currentLevel == FrameBudgetManager.BudgetLevel.LOW) {
             cullDist = Math.max(8, (int)(cullDist * 0.5));
         }
-        
+
         BER_CULL_DIST_SQ = (double) cullDist * cullDist;
 
         Level level = mc.level;

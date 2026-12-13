@@ -1,11 +1,8 @@
 package fr.eaielectronic.androidopt;
 
-import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
-
 public class OptConfig {
-
     public static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
     public static final ModConfigSpec SPEC;
 
@@ -23,25 +20,25 @@ public class OptConfig {
 
     public static final ModConfigSpec.BooleanValue MEMORY_WATCHDOG;
     public static final ModConfigSpec.IntValue     GC_THRESHOLD_PERCENT;
-    public static final ModConfigSpec.IntValue     GC_CRITICAL_PERCENT;     // NEW
+    public static final ModConfigSpec.IntValue     GC_CRITICAL_PERCENT;
     public static final ModConfigSpec.IntValue     GC_CHECK_INTERVAL;
     public static final ModConfigSpec.BooleanValue TEXTURE_CACHE_EVICTOR;
     public static final ModConfigSpec.BooleanValue SECTION_BUFFER_LIMIT;
-    public static final ModConfigSpec.BooleanValue PONDER_CACHE_CLEAR;      // NEW
+    public static final ModConfigSpec.BooleanValue PONDER_CACHE_CLEAR;
     public static final ModConfigSpec.BooleanValue TEXTURE_DOWNSCALE_ENABLED;
-    public static final ModConfigSpec.IntValue     MAX_TOTAL_RAM_MB;        // NEW
-    public static final ModConfigSpec.BooleanValue LAZY_JEI_INDEX;          // NEW
-    public static final ModConfigSpec.BooleanValue LAZY_FONTS;              // NEW
-    public static final ModConfigSpec.BooleanValue NBT_OFFHEAP;             // NEW
+    public static final ModConfigSpec.IntValue     MAX_TOTAL_RAM_MB;
+    public static final ModConfigSpec.BooleanValue LAZY_JEI_INDEX;
+    public static final ModConfigSpec.BooleanValue LAZY_FONTS;
+    public static final ModConfigSpec.BooleanValue NBT_OFFHEAP;
 
     public static final ModConfigSpec.BooleanValue ENTITY_THROTTLER;
-    public static final ModConfigSpec.IntValue     ENTITY_THROTTLE_DISTANCE; // NEW
+    public static final ModConfigSpec.IntValue     ENTITY_THROTTLE_DISTANCE;
     public static final ModConfigSpec.BooleanValue TICK_SKIPPER;
-    public static final ModConfigSpec.IntValue     TICK_SKIP_DISTANCE;      // NEW
-    public static final ModConfigSpec.BooleanValue SERVER_BE_TICK_THROTTLE;  // NEW
+    public static final ModConfigSpec.IntValue     TICK_SKIP_DISTANCE;
+    public static final ModConfigSpec.BooleanValue SERVER_BE_TICK_THROTTLE;
 
     public static final ModConfigSpec.BooleanValue CREATE_BER_CULLER;
-    public static final ModConfigSpec.IntValue     BER_CULL_DISTANCE;       // NEW
+    public static final ModConfigSpec.IntValue     BER_CULL_DISTANCE;
     public static final ModConfigSpec.BooleanValue CHUNK_REBUILD_THROTTLER;
     public static final ModConfigSpec.IntValue     CHUNK_REBUILDS_PER_FRAME;
     public static final ModConfigSpec.BooleanValue RENDER_SCALE_ENABLED;
@@ -50,12 +47,12 @@ public class OptConfig {
     public static final ModConfigSpec.BooleanValue FLYWHEEL_BUFFER_CULLER;
     public static final ModConfigSpec.BooleanValue FLYWHEEL_BACKEND_FORCE;
     public static final ModConfigSpec.BooleanValue FLUID_RENDER_CULLER;
-    public static final ModConfigSpec.IntValue     FLUID_CULL_DISTANCE;     // NEW
-    public static final ModConfigSpec.IntValue     GOGGLE_CULL_DISTANCE;    // NEW
+    public static final ModConfigSpec.IntValue     FLUID_CULL_DISTANCE;
+    public static final ModConfigSpec.IntValue     GOGGLE_CULL_DISTANCE;
     public static final ModConfigSpec.BooleanValue KINETIC_NETWORK_SKIP;
     public static final ModConfigSpec.BooleanValue CONTRAPTION_MEMORY_CLEANUP;
 
-    public static final ModConfigSpec.BooleanValue AMBIENT_SOUND_SUPPRESSOR; // NEW
+    public static final ModConfigSpec.BooleanValue AMBIENT_SOUND_SUPPRESSOR;
 
     public static final ModConfigSpec.BooleanValue WEATHER_SUPPRESSOR;
     public static final ModConfigSpec.BooleanValue CHUNK_UNLOADER;
@@ -350,7 +347,6 @@ public class OptConfig {
         SPEC = BUILDER.build();
     }
 
-    
     public static boolean isActive() {
         return AndroidDetector.IS_ANDROID || FORCE_ENABLE.get();
     }

@@ -9,13 +9,11 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 import java.lang.reflect.Method;
 
-
 @EventBusSubscriber(modid = AndroidOptMod.MODID, value = Dist.CLIENT)
 public class CreateCacheCleanupHandler {
-
     private static int ticks = 0;
-    private static final int CACHE_CLEANUP_INTERVAL = 1200; // 60s
-    private static final int SCHEMATIC_CHECK_INTERVAL = 2400; // 2 min
+    private static final int CACHE_CLEANUP_INTERVAL = 1200;
+    private static final int SCHEMATIC_CHECK_INTERVAL = 2400;
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
@@ -23,7 +21,6 @@ public class CreateCacheCleanupHandler {
 
         ticks++;
 
-        // Nettoyage SuperByteBufferCache toutes les 60s
         if (ticks % CACHE_CLEANUP_INTERVAL == 0) {
             periodicCacheCleanup();
         }
@@ -33,7 +30,6 @@ public class CreateCacheCleanupHandler {
         }
     }
 
-    // Appele par le MemoryWatchdog en cas de pression RAM
     public static void forceCacheCleanup() {
         periodicCacheCleanup();
     }
@@ -56,7 +52,6 @@ public class CreateCacheCleanupHandler {
         });
     }
 
-    
     private static void clearSchematicIfUnused() {
         java.util.concurrent.CompletableFuture.runAsync(() -> {
             try {
@@ -83,4 +78,3 @@ public class CreateCacheCleanupHandler {
         });
     }
 }
-

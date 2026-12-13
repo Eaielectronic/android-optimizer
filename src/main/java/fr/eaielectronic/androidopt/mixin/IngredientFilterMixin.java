@@ -14,7 +14,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
     "mezz.jei.ingredients.IngredientFilter"
 }, remap = false)
 public abstract class IngredientFilterMixin {
-
     @Shadow(remap = false)
     public abstract void addIngredient(Object element);
 
@@ -27,14 +26,12 @@ public abstract class IngredientFilterMixin {
 
         if (fr.eaielectronic.androidopt.OptConfig.isActive() && fr.eaielectronic.androidopt.OptConfig.LAZY_JEI_INDEX.get()) {
             try {
-                // Obtenir l'ingrédient de l'élément par réflexion
                 java.lang.reflect.Method m = element.getClass().getMethod("getIngredient");
                 Object ingredient = m.invoke(element);
                 if (ingredient != null) {
                     String itemId = ingredient.toString();
                     if (!LazyJeiIndex.INSTANCE.isIndexed(itemId)) {
                         ci.cancel();
-                        // Demander l'indexation asynchrone en tâche de fond
                         LazyJeiIndex.INSTANCE.requestIndex(itemId, () -> {
                             androidopt$inBypass.set(true);
                             try {
@@ -46,7 +43,6 @@ public abstract class IngredientFilterMixin {
                     }
                 }
             } catch (Exception e) {
-                // Fallback direct en cas de problème de réflexion
             }
         }
     }

@@ -16,29 +16,21 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
-
 public class SocDetector {
-
-    
     public static SocProfile DETECTED_PROFILE = SocProfile.generic();
 
-    
     public static final List<SocProfile> ALL_PROFILES = new ArrayList<>();
 
-    
     private static final java.util.Map<String, List<String>> PROFILE_KEYWORDS = new java.util.HashMap<>();
-    
+
     public static boolean detectionSucceeded = false;
 
-    
     public static String rawSocName = "Inconnu";
 
-    
     public static void init(ResourceManager resourceManager) {
         loadProfiles(resourceManager);
         detect();
     }
-
 
     private static void loadProfiles(ResourceManager resourceManager) {
         ALL_PROFILES.clear();
@@ -47,7 +39,6 @@ public class SocDetector {
                 AndroidOptMod.MODID, "soc_profiles.json");
             try (InputStream is = resourceManager.open(loc);
                  InputStreamReader reader = new InputStreamReader(is, StandardCharsets.UTF_8)) {
-
                 JsonObject root = JsonParser.parseReader(reader).getAsJsonObject();
                 JsonArray profiles = root.getAsJsonArray("profiles");
 
@@ -84,11 +75,9 @@ public class SocDetector {
         } catch (Exception e) {
             AndroidOptMod.LOGGER.warn(
                 "[AndroidOpt] SocDetector : impossible de charger soc_profiles.json : {}", e.getMessage());
-            // Ajoute au moins le profil générique
             ALL_PROFILES.add(SocProfile.generic());
         }
     }
-
 
     private static void detect() {
         try {
@@ -110,14 +99,12 @@ public class SocDetector {
             AndroidOptMod.LOGGER.debug("[AndroidOpt] SocDetector : config pas encore chargée, détection auto.");
         }
 
-        // Collecte les indices de détection
         String cpuInfo    = readCpuInfo();
         String hardware   = readAndroidProp("ro.hardware");
         String board      = readAndroidProp("ro.product.board");
         String chipname   = readAndroidProp("ro.soc.model");
         String osVersion  = System.getProperty("os.version", "").toLowerCase();
 
-        // Construit une chaîne de recherche combinée
         String searchStr = (cpuInfo + " " + hardware + " " + board + " "
                           + chipname + " " + osVersion).toLowerCase();
 
@@ -142,21 +129,17 @@ public class SocDetector {
             }
         }
 
-        // Fallback : profil générique ARM64
         DETECTED_PROFILE = findById("generic_arm64_high");
         if (DETECTED_PROFILE == null) DETECTED_PROFILE = SocProfile.generic();
         AndroidOptMod.LOGGER.info(
             "[AndroidOpt] SocDetector : SoC non reconnu ({}), profil générique utilisé.", rawSocName);
     }
 
-
-    
     private static String readCpuInfo() {
         try {
             Path cpuinfo = Paths.get("/proc/cpuinfo");
             if (!Files.exists(cpuinfo)) return "";
             String content = Files.readString(cpuinfo, StandardCharsets.UTF_8).toLowerCase();
-            // Extrait les lignes "Hardware" et "model name"
             StringBuilder sb = new StringBuilder();
             for (String line : content.split("\n")) {
                 if (line.startsWith("hardware") || line.startsWith("model name")
@@ -170,7 +153,6 @@ public class SocDetector {
         }
     }
 
-    
     private static String readAndroidProp(String prop) {
         try {
             ProcessBuilder pb = new ProcessBuilder("getprop", prop);
@@ -190,7 +172,6 @@ public class SocDetector {
         if (!chipname.isEmpty()) return chipname;
         if (!hardware.isEmpty()) return hardware;
         if (!board.isEmpty()) return board;
-        // Extrait la ligne Hardware de cpuinfo
         for (String line : cpuInfo.split("\n")) {
             if (line.startsWith("hardware")) {
                 String[] parts = line.split(":");
@@ -200,7 +181,6 @@ public class SocDetector {
         return "ARM64";
     }
 
-
     public static SocProfile findById(String id) {
         for (SocProfile p : ALL_PROFILES) {
             if (p.id.equals(id)) return p;
@@ -208,7 +188,6 @@ public class SocDetector {
         return null;
     }
 
-    
     public static void applyRecommendedSettings() {
         if (!ConfigGuard.isReady()) return;
         if (!ConfigGuard.getBool(OptConfig.AUTO_APPLY_SOC_PROFILE, true)) return;

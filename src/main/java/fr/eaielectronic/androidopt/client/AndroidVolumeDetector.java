@@ -7,16 +7,13 @@ import net.minecraft.client.Minecraft;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.TimeUnit;
 
-
 public class AndroidVolumeDetector {
-
-    private static final long CACHE_DURATION_NS = 5_000_000_000L; // 5s
+    private static final long CACHE_DURATION_NS = 5_000_000_000L;
 
     private static boolean cachedMuted     = false;
     private static long    lastCheckNano   = 0L;
     private static boolean initLogged      = false;
 
-    
     public static boolean isSystemMuted() {
         Minecraft mc = Minecraft.getInstance();
         if (mc != null) {
@@ -24,7 +21,6 @@ public class AndroidVolumeDetector {
             if (master <= 0f) return true;
         }
 
-        // Sur PC, on ne lit pas getprop
         if (!AndroidDetector.IS_ANDROID) return false;
 
         long now = System.nanoTime();
@@ -44,7 +40,6 @@ public class AndroidVolumeDetector {
         return muted;
     }
 
-    
     private static boolean checkAndroidVolume() {
         String ringerMode = readProp("audio.ringer.mode");
         if (!ringerMode.isEmpty()) {

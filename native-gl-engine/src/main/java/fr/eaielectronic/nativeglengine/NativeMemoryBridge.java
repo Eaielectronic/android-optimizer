@@ -1,21 +1,9 @@
 package fr.eaielectronic.nativeglengine;
 
-/**
- * Bridge JNI vers le gestionnaire de mémoire natif (native_memory.cpp).
- * 
- * Utilise VMA (Vulkan Memory Allocator) + VK_EXT_memory_budget
- * pour obtenir le budget GPU réel sur Android.
- * 
- * Si la .so n'est pas chargée, les méthodes retournent des estimations
- * basées sur Runtime.getRuntime() (moins précis mais fonctionnel).
- */
 public final class NativeMemoryBridge {
-
     private static boolean initialized = false;
 
     private NativeMemoryBridge() {}
-
-    // ═══ Méthodes JNI natives ═══
 
     private static native boolean nativeInit();
     private static native long nativeGetGPUBudget();
@@ -26,11 +14,8 @@ public final class NativeMemoryBridge {
     private static native int nativeGetTemperature();
     private static native boolean nativeIsThermalThrottling();
     private static native void nativeDestroy();
-    
-    // NEW: Sync config from Java to C++
-    private static native void nativeUpdateConfig(int gpuBudget, boolean texCompress, boolean vertexQuant);
 
-    // ═══ API publique ═══
+    private static native void nativeUpdateConfig(int gpuBudget, boolean texCompress, boolean vertexQuant);
 
     public static void setVerboseLogging(boolean verbose) {
         if (initialized) {
@@ -55,9 +40,6 @@ public final class NativeMemoryBridge {
         }
     }
 
-    /**
-     * Récupère un rapport complet sur l'état de la mémoire GPU et système.
-     */
     public static MemoryReport getReport() {
         if (initialized) {
             try {
@@ -70,23 +52,21 @@ public final class NativeMemoryBridge {
                     nativeIsThermalThrottling()
                 );
             } catch (UnsatisfiedLinkError e) {
-                // Fallback
             }
         }
 
-        // Fallback Java : estimation basée sur le heap JVM
         Runtime rt = Runtime.getRuntime();
         long maxMem = rt.maxMemory();
         long usedMem = rt.totalMemory() - rt.freeMemory();
         float pressure = (float) usedMem / maxMem;
 
         return new MemoryReport(
-            maxMem,           // approximation du budget GPU = heap max
-            usedMem,          // approximation de l'usage GPU = heap utilisé
-            pressure,         // pression estimée
-            -1,               // sys available inconnu en Java
-            -1,               // température inconnue sans natif
-            false             // pas de throttling détecté
+            maxMem,
+            usedMem,
+            pressure,
+            -1,
+            -1,
+            false
         );
     }
 
@@ -97,7 +77,7 @@ public final class NativeMemoryBridge {
         try { return nativeIsThermalThrottling(); }
         catch (UnsatisfiedLinkError e) { return false; }
     }
-    
+
     public static void updateConfig(int gpuBudget, boolean texCompress, boolean vertexQuant) {
         if (!initialized) return;
         try { nativeUpdateConfig(gpuBudget, texCompress, vertexQuant); }

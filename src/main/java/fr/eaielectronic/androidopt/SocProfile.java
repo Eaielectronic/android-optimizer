@@ -2,19 +2,16 @@ package fr.eaielectronic.androidopt;
 
 import java.util.List;
 
-
 public class SocProfile {
-
     public final String       id;
     public final String       name;
-    public final List<String> keywords;   // noms internes /proc/cpuinfo + getprop
+    public final List<String> keywords;
     public final String       bigCoresMask;
     public final int          bigCoreCount;
     public final int          littleCoreCount;
     public final String       bigCoreName;
     public final String       littleCoreName;
 
-    // Paramètres recommandés
     public final int renderDistance;
     public final int sectionBufferCount;
     public final int gcThresholdPercent;

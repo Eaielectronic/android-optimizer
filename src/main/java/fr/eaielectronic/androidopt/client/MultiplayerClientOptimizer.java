@@ -7,10 +7,8 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
-
 @EventBusSubscriber(modid = AndroidOptMod.MODID, value = Dist.CLIENT)
 public class MultiplayerClientOptimizer {
-
     private static boolean applied = false;
     private static boolean wasRemote = false;
 
@@ -20,7 +18,6 @@ public class MultiplayerClientOptimizer {
 
         boolean isRemote = ServerModeDetector.isRemoteServer();
 
-        // Détection de changement solo ↔ multi
         if (isRemote && !wasRemote) {
             applied = false;
             wasRemote = true;
@@ -46,10 +43,5 @@ public class MultiplayerClientOptimizer {
         AndroidOptMod.LOGGER.info("[AndroidOpt] ║   ✓ Fluides non simulés (serveur gère)  ║");
         AndroidOptMod.LOGGER.info("[AndroidOpt] ║   Gain : ~-90Mo RAM, ~-18% CPU          ║");
         AndroidOptMod.LOGGER.info("[AndroidOpt] ╚══════════════════════════════════════════╝");
-
-        // Les optimisations réelles sont appliquées par :
-        // - SablePhysicsClientMixin (skip Rapier init)
-        // - FrameBudgetManager (ajuste le budget rendu)
-        // - FluidTickSuppressor (réduit simulation distance)
     }
 }
