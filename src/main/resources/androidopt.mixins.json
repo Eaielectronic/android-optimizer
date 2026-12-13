@@ -3,34 +3,10 @@
   "minVersion": "0.8",
   "package": "fr.eaielectronic.androidopt.mixin",
   "compatibilityLevel": "JAVA_21",
-  "plugin": "fr.eaielectronic.androidopt.mixin.AndroidOptMixinPlugin",
   "client": [
-    "BERDistanceMixin",
-    "ChunkRebuildMixin",
-    "RenderBudgetMixin",
-    "RenderThreadAffinityMixin",
-    "SectionBufferMixin",
-    "SoundManagerThrottleMixin",
-    "CreateParticleMixin",
-    "CreateGogglesOverlayCuller",
-    "JeiSearchThrottleMixin",
-    "JeiListLimiterMixin",
-    "PonderCacheClearMixin",
-    "SablePhysicsClientMixin",
-    "WeatherRenderMixin",
-    "ResourceLocationInternMixin",
-    "TextureAtlasResolutionMixin",
-    "ContraptionWorldMixin",
-    "SableUdpMixin",
-    "SodiumOptionsGUIMixin",
-    "FontSetMixin",
-    "SoundBufferMixin",
-    "IngredientFilterMixin"
-  ],
-  "mixins": [
-    "ServerBETickMixin",
-    "AsyncSaveWorldMixin",
-    "EntityNbtMixin"
+    "BlockEntityCullMixin",
+    "FrameTimeMixin",
+    "WeatherMixin"
   ],
   "injectors": {
     "defaultRequire": 0

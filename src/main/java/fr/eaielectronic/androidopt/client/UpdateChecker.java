@@ -3,103 +3,115 @@ package fr.eaielectronic.androidopt.client;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import fr.eaielectronic.androidopt.AndroidOptMod;
-import fr.eaielectronic.androidopt.OptConfig;
+import fr.eaielectronic.androidopt.Config;
 import net.minecraft.Util;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
-import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ScreenEvent;
 
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.concurrent.CompletableFuture;
 
+@EventBusSubscriber(modid = AndroidOptMod.MODID, value = Dist.CLIENT)
 public final class UpdateChecker {
     private static final String JSON_URL =
         "https://raw.githubusercontent.com/Eaielectronic/android-optimizer/main/latest.json";
     private static final String DEFAULT_PAGE = "https://modrinth.com/mod/android-optimizer";
 
-    private static volatile String latestVersion;
-    private static volatile String pageUrl = DEFAULT_PAGE;
-    private static volatile boolean dismissed;
+    private static volatile String newVersion;
+    private static volatile String page = DEFAULT_PAGE;
+    private static boolean dismissed;
 
     private UpdateChecker() {}
 
-    public static void checkAsync() {
-        if (!OptConfig.UPDATE_CHECK.get()) return;
-        Thread t = new Thread(UpdateChecker::fetch, "AndroidOpt-UpdateCheck");
-        t.setDaemon(true);
-        t.start();
+    static void start() {
+        if (Config.UPDATE_CHECK.get()) CompletableFuture.runAsync(UpdateChecker::fetch);
     }
 
     private static void fetch() {
         try {
-            HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
-            HttpRequest req = HttpRequest.newBuilder(URI.create(JSON_URL)).timeout(Duration.ofSeconds(8)).build();
-            HttpResponse<String> res = client.send(req, HttpResponse.BodyHandlers.ofString());
-            if (res.statusCode() != 200) return;
-            JsonObject json = JsonParser.parseString(res.body()).getAsJsonObject();
+            HttpRequest request = HttpRequest.newBuilder(URI.create(JSON_URL)).timeout(Duration.ofSeconds(8)).build();
+            HttpResponse<String> response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() != 200) return;
+            JsonObject json = JsonParser.parseString(response.body()).getAsJsonObject();
             String version = json.get("version").getAsString();
-            if (json.has("url")) {
-                String url = json.get("url").getAsString();
-                if (url.startsWith("https://")) pageUrl = url;
+            if (json.has("url") && json.get("url").getAsString().startsWith("https://")) {
+                page = json.get("url").getAsString();
             }
-            String current = ModList.get().getModContainerById(AndroidOptMod.MODID)
-                .map(c -> c.getModInfo().getVersion().toString()).orElse("0");
-            if (isNewer(version, current) && !version.equals(OptConfig.IGNORED_VERSION.get())) {
-                latestVersion = version;
+            if (isNewer(version, installedVersion()) && !version.equals(Config.IGNORED_VERSION.get())) {
+                newVersion = version;
             }
         } catch (Exception e) {
-            AndroidOptMod.LOGGER.debug("[AndroidOpt] Update check failed: {}", e.toString());
+            AndroidOptMod.LOGGER.debug("Update check failed: {}", e.toString());
         }
+    }
+
+    private static String installedVersion() {
+        return ModList.get().getModContainerById(AndroidOptMod.MODID)
+            .map(c -> c.getModInfo().getVersion().toString()).orElse("0");
     }
 
     static boolean isNewer(String candidate, String current) {
         String[] a = candidate.split("[^0-9]+");
         String[] b = current.split("[^0-9]+");
         for (int i = 0; i < Math.max(a.length, b.length); i++) {
-            int x = i < a.length ? parse(a[i]) : 0;
-            int y = i < b.length ? parse(b[i]) : 0;
+            int x = number(a, i), y = number(b, i);
             if (x != y) return x > y;
         }
         return false;
     }
 
-    private static int parse(String s) {
-        try { return s.isEmpty() ? 0 : Integer.parseInt(s); } catch (NumberFormatException e) { return 0; }
+    private static int number(String[] parts, int i) {
+        try {
+            return i < parts.length ? Integer.parseInt(parts[i]) : 0;
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
+    private static boolean visible(Object screen) {
+        return newVersion != null && !dismissed && screen instanceof TitleScreen;
     }
 
     @SubscribeEvent
-    public static void onTitleInit(ScreenEvent.Init.Post e) {
-        String version = latestVersion;
-        if (version == null || dismissed || !(e.getScreen() instanceof TitleScreen screen)) return;
-
-        int w = 100, h = 20, x = screen.width / 2 - 154, y = 24;
+    public static void onInit(ScreenEvent.Init.Post event) {
+        if (!visible(event.getScreen())) return;
+        String version = newVersion;
+        int width = 100, x = event.getScreen().width / 2 - 154;
         Button[] buttons = new Button[3];
         Runnable hide = () -> {
             dismissed = true;
-            for (Button b : buttons) e.removeListener(b);
+            for (Button b : buttons) event.removeListener(b);
         };
-        buttons[0] = Button.builder(Component.translatable("androidopt.update.open"),
-            b -> Util.getPlatform().openUri(pageUrl)).bounds(x, y, w, h).build();
-        buttons[1] = Button.builder(Component.translatable("androidopt.update.later"),
-            b -> hide.run()).bounds(x + w + 4, y, w, h).build();
-        buttons[2] = Button.builder(Component.translatable("androidopt.update.never"), b -> {
-            OptConfig.IGNORED_VERSION.set(version);
+        buttons[0] = button("open", x, width, b -> Util.getPlatform().openUri(page));
+        buttons[1] = button("later", x + width + 4, width, b -> hide.run());
+        buttons[2] = button("never", x + 2 * (width + 4), width, b -> {
+            Config.IGNORED_VERSION.set(version);
+            Config.SPEC.save();
             hide.run();
-        }).bounds(x + 2 * (w + 4), y, w, h).build();
-        for (Button b : buttons) e.addListener(b);
+        });
+        for (Button b : buttons) event.addListener(b);
+    }
+
+    private static Button button(String key, int x, int width, Button.OnPress action) {
+        return Button.builder(Component.translatable("androidopt.update." + key), action)
+            .bounds(x, 24, width, 20).build();
     }
 
     @SubscribeEvent
-    public static void onTitleRender(ScreenEvent.Render.Post e) {
-        String version = latestVersion;
-        if (version == null || dismissed || !(e.getScreen() instanceof TitleScreen screen)) return;
-        e.getGuiGraphics().drawCenteredString(screen.getMinecraft().font,
-            Component.translatable("androidopt.update.available", version), screen.width / 2, 10, 0xFFFF55);
+    public static void onRender(ScreenEvent.Render.Post event) {
+        if (!visible(event.getScreen())) return;
+        event.getGuiGraphics().drawCenteredString(event.getScreen().getMinecraft().font,
+            Component.translatable("androidopt.update.available", newVersion),
+            event.getScreen().width / 2, 10, 0xFFFF55);
     }
 }

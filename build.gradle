@@ -53,12 +53,6 @@ configurations {
     runtimeClasspath.extendsFrom localRuntime
 }
 
-dependencies {
-    // Dépendances de compilation (non incluses dans le jar final)
-    compileOnly("maven.modrinth:embeddium:1.0.15+mc1.21.1")
-    compileOnly("maven.modrinth:sodium:mc1.21.1-0.6.0-neoforge")
-}
-
 // Ajoute MixinConfigs dans le manifest du JAR
 tasks.named('jar', Jar).configure {
     manifest {

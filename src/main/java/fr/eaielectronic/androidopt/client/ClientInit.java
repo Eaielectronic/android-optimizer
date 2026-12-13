@@ -1,0 +1,19 @@
+package fr.eaielectronic.androidopt.client;
+
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+
+public final class ClientInit {
+    private ClientInit() {}
+
+    public static void register(IEventBus bus, ModContainer container) {
+        container.registerExtensionPoint(IConfigScreenFactory.class,
+            (mod, parent) -> new ConfigScreen(parent));
+        bus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() -> {
+            RenderTweaks.apply();
+            UpdateChecker.start();
+        }));
+    }
+}

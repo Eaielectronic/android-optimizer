@@ -28,10 +28,7 @@ authors="Eaielectronic"
 displayURL="https://github.com/Eaielectronic/android-optimizer"
 issueTrackerURL="https://github.com/Eaielectronic/android-optimizer/issues"
 description='''
-Optimise Minecraft pour Android ARM64 (Amethyst / PojavLauncher).
-Réduit les freezes GC, désactive le rendu inutile, libère la mémoire
-agressivement pour doubler/tripler les FPS sur mobile.
-Inactif sur PC — détection automatique.
-Inclut : frame budget adaptatif, BER culling, chunk rebuild throttle,
-thread affinity ARM big.LITTLE.
+Optimizes Minecraft for Android ARM64 (Amethyst / PojavLauncher).
+Lighter rendering, adaptive frame budget, memory and heat guard.
+Inactive on PC unless forced.
 '''
