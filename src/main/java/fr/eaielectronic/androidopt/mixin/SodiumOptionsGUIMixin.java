@@ -19,7 +19,7 @@ public class SodiumOptionsGUIMixin {
 
     @Inject(method = "<init>", at = @At("RETURN"))
     private void androidOpt$injectPage(net.minecraft.client.gui.screens.Screen prevScreen, CallbackInfo ci) {
-        this.pages.add(fr.eaielectronic.androidopt.integration.sodium.AndroidOptSodiumNativePage.createPage());
-        fr.eaielectronic.androidopt.AndroidOptMod.LOGGER.info("[AndroidOpt] Intégration Native Sodium (via Mixin) activée !");
+        this.pages.add(fr.eaielectronic.androidopt.integration.sodium.AndroidOptSodiumSettings.createPage());
+        fr.eaielectronic.androidopt.AndroidOptMod.LOGGER.info("[AndroidOpt] Intégration Sodium (via Mixin) activée !");
     }
 }

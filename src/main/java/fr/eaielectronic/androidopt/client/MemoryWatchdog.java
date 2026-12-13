@@ -71,8 +71,6 @@ public class MemoryWatchdog {
                 CreateCacheCleanupHandler.forceCacheCleanup();
                 TextureCacheEvictor.forceEvict();
 
-                fr.eaielectronic.androidopt.memory.NativeEngineBridge.purgeNativeMemory();
-
                 System.gc();
             }
         } else if (ratio >= softThreshold || FrameBudgetManager.isCritical()) {
@@ -86,8 +84,6 @@ public class MemoryWatchdog {
 
                 CreateCacheCleanupHandler.forceCacheCleanup();
                 TextureCacheEvictor.forceEvict();
-
-                fr.eaielectronic.androidopt.memory.NativeEngineBridge.purgeNativeMemory();
             }
         } else {
             consecutiveHighHeap = 0;

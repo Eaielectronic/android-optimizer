@@ -8,7 +8,7 @@ public class EmbeddiumConfigRegistrar {
             OptionGUIConstructionEvent.BUS.addListener(event -> {
                 event.addPage(AndroidOptSodiumPage.createPage());
             });
-            fr.eaielectronic.androidopt.AndroidOptMod.LOGGER.info("[AndroidOpt] Intégration Native Embeddium activée !");
+            fr.eaielectronic.androidopt.AndroidOptMod.LOGGER.info("[AndroidOpt] Intégration Embeddium activée !");
         } catch (Throwable t) {
             fr.eaielectronic.androidopt.AndroidOptMod.LOGGER.error("[AndroidOpt] Erreur lors de l'intégration Embeddium", t);
         }

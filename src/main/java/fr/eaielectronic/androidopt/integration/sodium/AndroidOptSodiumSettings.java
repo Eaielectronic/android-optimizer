@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component;
 import java.util.ArrayList;
 import java.util.List;
 
-public class AndroidOptSodiumNativePage {
+public class AndroidOptSodiumSettings {
     public static class AndroidOptStorage implements OptionStorage<Object> {
         public static final AndroidOptStorage INSTANCE = new AndroidOptStorage();
         @Override public Object getData() { return this; }
@@ -60,18 +60,6 @@ public class AndroidOptSodiumNativePage {
                 (opts, value) -> OptConfig.MAX_TOTAL_RAM_MB.set(value),
                 (opts) -> OptConfig.MAX_TOTAL_RAM_MB.get()
             )
-            .build()
-        );
-
-        perfGroup.add(OptionImpl.createBuilder(Integer.class, AndroidOptStorage.INSTANCE)
-            .setName(Component.literal("Off-Heap Arena (MB)"))
-            .setTooltip(Component.literal("Size of the native memory arena in MB. Lower it if the game crashes at startup."))
-            .setControl(option -> new SliderControl(option, 50, 500, 10, ControlValueFormatter.number()))
-            .setBinding(
-                (opts, value) -> OptConfig.NATIVE_GL_OFF_HEAP_SIZE_MB.set(value),
-                (opts) -> OptConfig.NATIVE_GL_OFF_HEAP_SIZE_MB.get()
-            )
-            .setImpact(OptionImpact.HIGH)
             .build()
         );
 
@@ -159,78 +147,6 @@ public class AndroidOptSodiumNativePage {
         );
 
         groups.add(toggleGroup.build());
-
-        OptionGroup.Builder nativeGlGroup = OptionGroup.createBuilder();
-
-        nativeGlGroup.add(OptionImpl.createBuilder(Boolean.class, AndroidOptStorage.INSTANCE)
-            .setName(Component.literal("Off-Heap Arena"))
-            .setTooltip(Component.literal("Uses a native memory arena for image and vertex buffers to ease pressure on the Java garbage collector."))
-            .setControl(TickBoxControl::new)
-            .setBinding(
-                (opts, value) -> OptConfig.NATIVE_GL_OFF_HEAP_ENABLED.set(value),
-                (opts) -> OptConfig.NATIVE_GL_OFF_HEAP_ENABLED.get()
-            )
-            .setImpact(OptionImpact.HIGH)
-            .build()
-        );
-
-        nativeGlGroup.add(OptionImpl.createBuilder(Boolean.class, AndroidOptStorage.INSTANCE)
-            .setName(Component.literal("Shader Compiler"))
-            .setTooltip(Component.literal("Compiles shaders in the background using SPIR-V/Shaderc."))
-            .setControl(TickBoxControl::new)
-            .setBinding(
-                (opts, value) -> OptConfig.NATIVE_GL_SHADER_COMPILER.set(value),
-                (opts) -> OptConfig.NATIVE_GL_SHADER_COMPILER.get()
-            )
-            .setImpact(OptionImpact.HIGH)
-            .build()
-        );
-
-        nativeGlGroup.add(OptionImpl.createBuilder(Boolean.class, AndroidOptStorage.INSTANCE)
-            .setName(Component.literal("GL Interceptor"))
-            .setTooltip(Component.literal("Intercepts low-level OpenGL calls (such as texture uploads) for optimization."))
-            .setControl(TickBoxControl::new)
-            .setBinding(
-                (opts, value) -> OptConfig.NATIVE_GL_GL_INTERCEPTOR.set(value),
-                (opts) -> OptConfig.NATIVE_GL_GL_INTERCEPTOR.get()
-            )
-            .build()
-        );
-
-        nativeGlGroup.add(OptionImpl.createBuilder(Boolean.class, AndroidOptStorage.INSTANCE)
-            .setName(Component.literal("Async Buffers"))
-            .setTooltip(Component.literal("Sends chunk buffers to the GPU asynchronously."))
-            .setControl(TickBoxControl::new)
-            .setBinding(
-                (opts, value) -> OptConfig.NATIVE_GL_ASYNC_BUFFERS.set(value),
-                (opts) -> OptConfig.NATIVE_GL_ASYNC_BUFFERS.get()
-            )
-            .build()
-        );
-
-        nativeGlGroup.add(OptionImpl.createBuilder(Boolean.class, AndroidOptStorage.INSTANCE)
-            .setName(Component.literal("Hardware TexCompress"))
-            .setTooltip(Component.literal("Compresses uploaded textures (ASTC/ETC2) in native code to save GPU memory."))
-            .setControl(TickBoxControl::new)
-            .setBinding(
-                (opts, value) -> OptConfig.NATIVE_GL_TEX_COMPRESS.set(value),
-                (opts) -> OptConfig.NATIVE_GL_TEX_COMPRESS.get()
-            )
-            .build()
-        );
-
-        nativeGlGroup.add(OptionImpl.createBuilder(Boolean.class, AndroidOptStorage.INSTANCE)
-            .setName(Component.literal("Vertex Quantizer"))
-            .setTooltip(Component.literal("Stores vertices in a compact format to save memory."))
-            .setControl(TickBoxControl::new)
-            .setBinding(
-                (opts, value) -> OptConfig.NATIVE_GL_VERTEX_QUANT.set(value),
-                (opts) -> OptConfig.NATIVE_GL_VERTEX_QUANT.get()
-            )
-            .build()
-        );
-
-        groups.add(nativeGlGroup.build());
 
         OptionGroup.Builder thermalGroup = OptionGroup.createBuilder();
 

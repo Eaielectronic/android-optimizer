@@ -1,10 +1,20 @@
 # Changelog
 
+## [1.0.7]
+
+### Added
+- Update alert on the title screen (reads latest.json, opens Modrinth, remind later or ignore).
+
+### Changed
+- Releases are archived only in releases/.
+- Code simplified, HUD and frame budget cheaper per frame.
+
+### Removed
+- NativeGL Engine module and all its options.
+
 ## [1.0.5] - 2026-06-01
 
 ### Added
-- **NativeGL Engine Integration** : Intégration du moteur C++ `NativeGLEngine` et détection de présence.
-- **Off-Heap Arena (C++)** : Implémentation d'une arène mémoire Off-Heap pour réduire la pression sur le GC.
 - **Lazy JEI Search Indexing** : Indexation paresseuse des items en arrière-plan pour éviter les freezes au démarrage (gain RAM massif).
 - **Lazy Unicode Font Paging** : Chargement à la volée des pages de caractères (Unicode) pour économiser la VRAM.
 - **LRU-LFU 3D Model Eviction** : Éviction dynamique des modèles 3D complexes non vus récemment avec un fallback "FlatSprite" (quad 2D) (gain RAM très significatif).

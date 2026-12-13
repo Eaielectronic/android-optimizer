@@ -75,14 +75,6 @@ public class OptConfig {
     public static final ModConfigSpec.BooleanValue UPDATE_CHECK;
     public static final ModConfigSpec.ConfigValue<String> IGNORED_VERSION;
 
-    public static final ModConfigSpec.IntValue     NATIVE_GL_GPU_BUDGET_PERCENT;
-    public static final ModConfigSpec.BooleanValue NATIVE_GL_TEX_COMPRESS;
-    public static final ModConfigSpec.BooleanValue NATIVE_GL_VERTEX_QUANT;
-    public static final ModConfigSpec.BooleanValue NATIVE_GL_OFF_HEAP_ENABLED;
-    public static final ModConfigSpec.IntValue     NATIVE_GL_OFF_HEAP_SIZE_MB;
-    public static final ModConfigSpec.BooleanValue NATIVE_GL_SHADER_COMPILER;
-    public static final ModConfigSpec.BooleanValue NATIVE_GL_GL_INTERCEPTOR;
-    public static final ModConfigSpec.BooleanValue NATIVE_GL_ASYNC_BUFFERS;
 
     static {
         BUILDER.comment("Android Optimizer configuration");
@@ -315,33 +307,6 @@ public class OptConfig {
         IGNORED_VERSION = BUILDER
             .comment("Version the player chose not to be reminded about.")
             .define("ignoredVersion", "");
-        BUILDER.pop();
-
-        BUILDER.push("native_engine");
-        NATIVE_GL_GPU_BUDGET_PERCENT = BUILDER
-            .comment("Share of unified memory the native engine may use for GPU resources (%).")
-            .defineInRange("gpuBudgetPercent", 75, 10, 100);
-        NATIVE_GL_TEX_COMPRESS = BUILDER
-            .comment("Native engine: compress uploaded textures with ETC2/ASTC to save GPU memory.")
-            .define("texCompress", true);
-        NATIVE_GL_VERTEX_QUANT = BUILDER
-            .comment("Native engine: store vertices in a compact format to save memory.")
-            .define("vertexQuant", true);
-        NATIVE_GL_OFF_HEAP_ENABLED = BUILDER
-            .comment("Native engine: use a native memory arena for image and vertex buffers, easing pressure on the Java garbage collector.")
-            .define("offHeapEnabled", true);
-        NATIVE_GL_OFF_HEAP_SIZE_MB = BUILDER
-            .comment("Size of the native memory arena in MB. Lower it if the game crashes at startup.")
-            .defineInRange("offHeapSizeMB", 150, 50, 500);
-        NATIVE_GL_SHADER_COMPILER = BUILDER
-            .comment("Native engine: compile shaders in the background.")
-            .define("shaderCompiler", true);
-        NATIVE_GL_GL_INTERCEPTOR = BUILDER
-            .comment("Native engine: intercept low-level OpenGL calls (texture uploads) for optimization.")
-            .define("glInterceptor", true);
-        NATIVE_GL_ASYNC_BUFFERS = BUILDER
-            .comment("Native engine: send chunk buffers to the GPU asynchronously.")
-            .define("asyncBuffers", true);
         BUILDER.pop();
 
         SPEC = BUILDER.build();
