@@ -1,7 +1,7 @@
-package fr.eaielectronic.androidopt.mixin;
+package fr.eaielectronic.androidopt.mixin.memory;
 
 import com.mojang.blaze3d.platform.NativeImage;
-import fr.eaielectronic.androidopt.Config;
+import fr.eaielectronic.androidopt.config.Config;
 import fr.eaielectronic.androidopt.client.TextureHalver;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.resources.metadata.animation.FrameSize;

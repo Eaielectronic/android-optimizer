@@ -1,6 +1,6 @@
-package fr.eaielectronic.androidopt.mixin;
+package fr.eaielectronic.androidopt.mixin.render;
 
-import fr.eaielectronic.androidopt.Config;
+import fr.eaielectronic.androidopt.config.Config;
 import net.minecraft.client.renderer.LevelRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

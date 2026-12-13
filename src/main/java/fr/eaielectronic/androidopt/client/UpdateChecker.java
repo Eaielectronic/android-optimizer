@@ -3,7 +3,7 @@ package fr.eaielectronic.androidopt.client;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import fr.eaielectronic.androidopt.AndroidOptMod;
-import fr.eaielectronic.androidopt.Config;
+import fr.eaielectronic.androidopt.config.Config;
 import net.minecraft.Util;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.TitleScreen;

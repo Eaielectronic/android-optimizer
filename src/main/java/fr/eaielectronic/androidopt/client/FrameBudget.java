@@ -1,17 +1,20 @@
 package fr.eaielectronic.androidopt.client;
 
-import fr.eaielectronic.androidopt.Config;
+import fr.eaielectronic.androidopt.AndroidOptMod;
+import fr.eaielectronic.androidopt.config.Config;
 
 public final class FrameBudget {
     public enum Level {
-        NORMAL("§a", 1.0), REDUCED("§e", 0.75), LOW("§6", 0.6), CRITICAL("§c", 0.5);
+        NORMAL("§a", 1.0, 1.0), REDUCED("§e", 0.75, 0.75), LOW("§6", 0.6, 0.5), CRITICAL("§c", 0.5, 0.25);
 
         public final String color;
         final double rangeFactor;
+        final double uploadFactor;
 
-        Level(String color, double rangeFactor) {
+        Level(String color, double rangeFactor, double uploadFactor) {
             this.color = color;
             this.rangeFactor = rangeFactor;
+            this.uploadFactor = uploadFactor;
         }
     }
 
@@ -28,6 +31,7 @@ public final class FrameBudget {
 
     private static volatile Level level = Level.NORMAL;
     private static volatile double rangeSq = 48.0 * 48.0;
+    private static volatile int uploads = 4;
 
     private FrameBudget() {}
 
@@ -39,16 +43,25 @@ public final class FrameBudget {
         return rangeSq;
     }
 
+    public static int uploadsPerFrame() {
+        return uploads;
+    }
+
     public static void begin() {
         start = System.nanoTime();
     }
 
     public static void end() {
         if (!Config.active()) return;
-        record(System.nanoTime() - start);
-        level = classify(sum / filled);
-        double range = Config.BER_RANGE.get() * level.rangeFactor;
+        long frame = System.nanoTime() - start;
+        FreezeMonitor.onFrame(frame);
+        record(frame);
+        Level next = classify(sum / filled);
+        if (next != level && Config.VERBOSE.get()) AndroidOptMod.LOGGER.info("Load level {} -> {}", level, next);
+        level = next;
+        double range = Config.BER_RANGE.get() * next.rangeFactor;
         rangeSq = range * range;
+        uploads = Math.max(1, (int) Math.round(Config.UPLOADS_PER_FRAME.get() * next.uploadFactor));
     }
 
     private static void record(long frameNanos) {

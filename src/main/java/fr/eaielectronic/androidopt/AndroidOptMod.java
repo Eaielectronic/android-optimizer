@@ -2,6 +2,7 @@ package fr.eaielectronic.androidopt;
 
 import com.mojang.logging.LogUtils;
 import fr.eaielectronic.androidopt.client.ClientInit;
+import fr.eaielectronic.androidopt.config.Config;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;

@@ -1,7 +1,7 @@
 package fr.eaielectronic.androidopt.client;
 
 import fr.eaielectronic.androidopt.AndroidOptMod;
-import fr.eaielectronic.androidopt.Config;
+import fr.eaielectronic.androidopt.config.Config;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -26,16 +26,16 @@ public final class Thermal {
     }
 
     public static boolean hot() {
-        return celsius >= Config.HEAT_WARN.get();
+        return Config.THERMAL.get() && celsius >= Config.HEAT_WARN.get();
     }
 
     public static boolean critical() {
-        return celsius >= Config.HEAT_CRITICAL.get();
+        return Config.THERMAL.get() && celsius >= Config.HEAT_CRITICAL.get();
     }
 
     @SubscribeEvent
     public static void onTick(ClientTickEvent.Post event) {
-        if (!Config.active() || ++ticks < POLL_TICKS) return;
+        if (!Config.active() || !Config.THERMAL.get() || ++ticks < POLL_TICKS) return;
         ticks = 0;
         CompletableFuture.runAsync(Thermal::poll);
     }

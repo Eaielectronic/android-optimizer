@@ -1,4 +1,4 @@
-package fr.eaielectronic.androidopt.mixin;
+package fr.eaielectronic.androidopt.mixin.render;
 
 import fr.eaielectronic.androidopt.client.FrameBudget;
 import net.minecraft.client.renderer.LevelRenderer;

@@ -4,10 +4,16 @@
   "package": "fr.eaielectronic.androidopt.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "BlockEntityCullMixin",
-    "FrameTimeMixin",
-    "SpriteHalveMixin",
-    "WeatherMixin"
+    "render.BlockEntityCullMixin",
+    "render.ChunkUploadMixin",
+    "compat.CreateParticleMixin",
+    "render.FrameTimeMixin",
+    "compat.GoggleOverlayMixin",
+    "compat.SableUdpMixin",
+    "compat.SablePhysicsMixin",
+    "memory.SectionBufferMixin",
+    "memory.SpriteHalveMixin",
+    "render.WeatherMixin"
   ],
   "injectors": {
     "defaultRequire": 0
