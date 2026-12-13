@@ -128,5 +128,9 @@
   "androidopt.ui.native_info_2": "§7La compression (ETC2) utilise etcpak natif pour la vitesse.",
   "androidopt.ui.documentation": "Documentation",
   "androidopt.page.native": "NativeGL Engine",
-  "androidopt.ui.native_title": "§7Configuration NativeGL Engine"
+  "androidopt.ui.native_title": "§7Configuration NativeGL Engine",
+  "androidopt.update.available": "Android Optimizer %s est disponible sur Modrinth !",
+  "androidopt.update.open": "Ouvrir Modrinth",
+  "androidopt.update.later": "Me le rappeler plus tard",
+  "androidopt.update.never": "Ne plus me le rappeler"
 }

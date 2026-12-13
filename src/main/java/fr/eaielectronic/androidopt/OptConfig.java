@@ -75,6 +75,8 @@ public class OptConfig {
     public static final ModConfigSpec.BooleanValue HUD_SHOW_OPTIMS;
     public static final ModConfigSpec.BooleanValue HUD_SHOW_FREEZE;
     public static final ModConfigSpec.BooleanValue DEBUG_VERBOSE_LOG;
+    public static final ModConfigSpec.BooleanValue UPDATE_CHECK;
+    public static final ModConfigSpec.ConfigValue<String> IGNORED_VERSION;
 
     public static final ModConfigSpec.IntValue     NATIVE_GL_GPU_BUDGET_PERCENT;
     public static final ModConfigSpec.BooleanValue NATIVE_GL_TEX_COMPRESS;
@@ -307,6 +309,15 @@ public class OptConfig {
         DEBUG_VERBOSE_LOG = BUILDER
             .comment("Write detailed logs for every optimization. Very noisy; keep off during normal play.")
             .define("verboseLog", false);
+        BUILDER.pop();
+
+        BUILDER.push("updates");
+        UPDATE_CHECK = BUILDER
+            .comment("Check for a new version on the title screen.")
+            .define("updateCheck", true);
+        IGNORED_VERSION = BUILDER
+            .comment("Version the player chose not to be reminded about.")
+            .define("ignoredVersion", "");
         BUILDER.pop();
 
         BUILDER.push("native_engine");

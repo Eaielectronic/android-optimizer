@@ -39,7 +39,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: androidopt-${{ github.sha }}
-          path: build/libs/*.jar
+          path: releases/*.jar
           if-no-files-found: error
 
       - name: Upload build logs on failure

@@ -24,6 +24,7 @@ public class AndroidOptClient {
         NeoForge.EVENT_BUS.register(ServerModeDetector.class);
         NeoForge.EVENT_BUS.register(CreateCacheCleanupHandler.class);
         NeoForge.EVENT_BUS.register(ThermalMonitor.class);
+        NeoForge.EVENT_BUS.register(UpdateChecker.class);
 
         // Export du rapport de session a la deconnexion
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> {
@@ -33,6 +34,7 @@ public class AndroidOptClient {
 
     private void onClientSetup(FMLClientSetupEvent event) {
         fr.eaielectronic.androidopt.ConfigGuard.markLoaded();
+        UpdateChecker.checkAsync();
 
         if (!OptConfig.isActive()) return;
 

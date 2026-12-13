@@ -20,11 +20,11 @@ Ouvrez un terminal dans le dossier du projet et lance ça :
 ./gradlew build --no-daemon --rerun-tasks
 ```
 
-Une fois terminé, le mod final finalisé est disponible dans `build/libs/androidopt-1.0.6.jar`.
+Une fois terminé, le mod final finalisé est disponible dans `releases/androidopt-1.0.7.jar`.
 
 ## Déployer sur Android (Amethyst / Pojav)
 
-1. Prenez le `androidopt-1.0.6.jar` généré.
+1. Prenez le `androidopt-1.0.7.jar` généré.
 2. Placez-le dans le dossier `mods/` de votre profil Minecraft sur le téléphone.
 3. Lancez le jeu, le mod va se configurer tout seul en détectant votre processeur !
 
@@ -62,11 +62,11 @@ Open a terminal in the project folder and run this:
 ./gradlew build --no-daemon --rerun-tasks
 ```
 
-Once it's done, your fresh, clean mod will be waiting for you in `build/libs/androidopt-1.0.6.jar`.
+Once it's done, your fresh, clean mod will be waiting for you in `releases/androidopt-1.0.7.jar`.
 
 ## Deploying on Android (Amethyst / Pojav)
 
-1. Take the generated `androidopt-1.0.6.jar`.
+1. Take the generated `androidopt-1.0.7.jar`.
 2. Drop it into the `mods/` folder of your Minecraft instance on your phone.
 3. Launch the game, and the mod will automatically configure itself based on your phone's processor!
 

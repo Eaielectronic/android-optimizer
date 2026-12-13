@@ -65,5 +65,9 @@
   "androidopt.config.thermal_critical": "Kritische Schwelle (°C)",
   "androidopt.config.lazy_jei": "Faule JEI-Suchindizierung",
   "androidopt.config.lazy_fonts": "Faule Unicode-Schriftseitenpaginierung",
-  "androidopt.config.nbt_offheap": "Entfernte NBT-Off-Heap-Komp."
+  "androidopt.config.nbt_offheap": "Entfernte NBT-Off-Heap-Komp.",
+  "androidopt.update.available": "Android Optimizer %s ist auf Modrinth verfügbar!",
+  "androidopt.update.open": "Modrinth öffnen",
+  "androidopt.update.later": "Später erinnern",
+  "androidopt.update.never": "Nicht mehr erinnern"
 }

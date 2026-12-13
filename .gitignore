@@ -1,11 +1,7 @@
 ### Gradle ###
 .gradle
 # Ignore build/
-build/*
-!build/libs/
-build/libs/*
-!build/libs/*.jar
-!**/src/**/build/
+build/
 
 ### IntelliJ IDEA ###
 .idea/
@@ -50,10 +46,7 @@ android-ndk-r26d/
 plans/
 
 
-native-gl-engine/build/*
-!native-gl-engine/build/libs/
-native-gl-engine/build/libs/*
-!native-gl-engine/build/libs/*.jar
+native-gl-engine/build/
 
 ### Stray local files ###
 debug.log
@@ -66,3 +59,4 @@ update_lang.py
 generate_lang.py
 test_reflection.java
 native-gl-engine/src/main/cpp/*.o
+implementation_plan.md

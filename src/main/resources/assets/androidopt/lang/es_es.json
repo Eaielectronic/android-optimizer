@@ -65,5 +65,9 @@
   "androidopt.config.thermal_critical": "Umbral Crítico (°C)",
   "androidopt.config.lazy_jei": "Indexación JEI perezosa",
   "androidopt.config.lazy_fonts": "Paginación fuentes Unicode perezosa",
-  "androidopt.config.nbt_offheap": "Comp. NBT de entidades distantes"
+  "androidopt.config.nbt_offheap": "Comp. NBT de entidades distantes",
+  "androidopt.update.available": "¡Android Optimizer %s está disponible en Modrinth!",
+  "androidopt.update.open": "Abrir Modrinth",
+  "androidopt.update.later": "Recordármelo más tarde",
+  "androidopt.update.never": "No volver a recordármelo"
 }

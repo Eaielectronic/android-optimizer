@@ -8,7 +8,7 @@ Un mod NeoForge 1.21.1 concu pour optimiser Minecraft Java sur les telephones An
 
 ## Installation
 
-1. Telechargez `androidopt-1.0.6.jar` depuis les [releases](../../releases) ou compilez-le.
+1. Telechargez `androidopt-1.0.7.jar` depuis les [releases](../../releases) ou compilez-le.
 2. Placez-le dans le dossier `mods/` de votre instance Minecraft.
 3. Lancez le jeu — le mod s'adapte automatiquement a votre appareil.
 
@@ -85,7 +85,7 @@ A NeoForge 1.21.1 mod designed to optimize Minecraft Java on Android phones (Ame
 
 ## Installation
 
-1. Download `androidopt-1.0.6.jar` from the [releases](../../releases) or build it yourself.
+1. Download `androidopt-1.0.7.jar` from the [releases](../../releases) or build it yourself.
 2. Place it in your Minecraft instance's `mods/` folder.
 3. Launch the game — the mod automatically detects your phone's processor and applies optimal settings.
 
