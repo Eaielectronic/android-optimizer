@@ -117,3 +117,7 @@ idea {
         downloadJavadoc = true
     }
 }
+
+dependencies {
+    compileOnly "maven.modrinth:cobblemon:1.8.4NF"
+}

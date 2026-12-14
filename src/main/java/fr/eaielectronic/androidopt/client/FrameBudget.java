@@ -47,6 +47,10 @@ public final class FrameBudget {
         return uploads;
     }
 
+    public static long averageMs() {
+        return filled == 0 ? 0 : sum / filled / 1_000_000L;
+    }
+
     public static void begin() {
         start = System.nanoTime();
     }
@@ -54,7 +58,6 @@ public final class FrameBudget {
     public static void end() {
         if (!Config.active()) return;
         long frame = System.nanoTime() - start;
-        FreezeMonitor.onFrame(frame);
         record(frame);
         Level next = classify(sum / filled);
         if (next != level && Config.VERBOSE.get()) AndroidOptMod.LOGGER.info("Load level {} -> {}", level, next);

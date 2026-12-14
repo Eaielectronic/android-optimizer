@@ -37,6 +37,8 @@ final class Pages {
             slider("ber_range", Config.BER_RANGE, 16, 128),
             toggle("upload_throttle", Config.UPLOAD_THROTTLE),
             slider("uploads_per_frame", Config.UPLOADS_PER_FRAME, 1, 16),
+            slider("animation_blend", Config.ANIMATION_BLEND, 0, 8),
+            slider("ambient_ticks", Config.AMBIENT_TICKS, 1, 4),
             new Row.Section("androidopt.section.heat"),
             toggle("thermal", Config.THERMAL),
             slider("heat_warn", Config.HEAT_WARN, 35, 80),
@@ -52,7 +54,11 @@ final class Pages {
             slider("ram_budget", Config.RAM_BUDGET, 1500, 8192),
             toggle("buffer_limit", Config.BUFFER_LIMIT),
             slider("section_buffers", Config.SECTION_BUFFERS, 2, 8),
-            toggle("menu_evict", Config.MENU_EVICT)));
+            toggle("menu_evict", Config.MENU_EVICT),
+            toggle("jar_dedupe", Config.JAR_DEDUPE),
+            toggle("trim_scan", Config.TRIM_SCAN),
+            toggle("freeze_textures", Config.FREEZE_TEXTURES),
+            toggle("jei_light_search", Config.JEI_LIGHT_SEARCH)));
     }
 
     private static Tab create() {
@@ -60,7 +66,8 @@ final class Pages {
             toggle("goggle_cull", Config.GOGGLE_CULL),
             slider("goggle_range", Config.GOGGLE_RANGE, 2, 32),
             toggle("create_particles_off", Config.CREATE_PARTICLES_OFF),
-            toggle("sable_fix", Config.SABLE_FIX)));
+            toggle("sable_fix", Config.SABLE_FIX),
+            toggle("cobblemon_lazy", Config.COBBLEMON_LAZY)));
     }
 
     private static Tab chip() {
@@ -85,7 +92,13 @@ final class Pages {
             toggle("hud_load", Config.HUD_LOAD),
             toggle("hud_chip", Config.HUD_CHIP),
             toggle("hud_freeze", Config.HUD_FREEZE),
-            toggle("freeze_monitor", Config.FREEZE_MONITOR)));
+            toggle("hud_frame", Config.HUD_FRAME),
+            toggle("hud_discreet", Config.HUD_DISCREET),
+            toggle("freeze_monitor", Config.FREEZE_MONITOR),
+            new Row.Choice("androidopt.opt.hud_corner", Config.HUD_CORNER,
+                Config.CORNERS,
+                id -> net.minecraft.client.resources.language.I18n.get("androidopt.corner." + id)),
+            slider("hud_offset", Config.HUD_OFFSET, 0, 200)));
     }
 
     private static Tab more() {

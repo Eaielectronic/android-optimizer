@@ -11,6 +11,9 @@ public final class ClientInit {
 
     public static void register(IEventBus bus, ModContainer container) {
         container.registerExtensionPoint(IConfigScreenFactory.class, (mod, parent) -> new ConfigScreen(parent));
+        bus.addListener((FMLClientSetupEvent e) -> JeiTweak.apply());
+        bus.addListener(AthenaTrim::onBaked);
+        bus.addListener(Hud::registerKeys);
         bus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() -> {
             RenderTweaks.apply();
             ThreadAffinity.pinCurrentThread();

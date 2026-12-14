@@ -10,11 +10,15 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 @EventBusSubscriber(modid = AndroidOptMod.MODID, value = Dist.CLIENT)
 public final class MemoryGuard {
     private static final long GC_COOLDOWN_MS = 10_000L;
+    private static final long MAX_COOLDOWN_MS = 300_000L;
+    private static final long SUSTAINED_MS = 15_000L;
     private static final long NATIVE_OVERHEAD_MB = 250;
 
     private static volatile boolean pressure;
     private static int ticks;
     private static long lastGc;
+    private static long cooldown = GC_COOLDOWN_MS;
+    private static long highSince;
 
     private MemoryGuard() {}
 
@@ -36,10 +40,17 @@ public final class MemoryGuard {
         int usage = usagePercent();
         pressure = usage >= Config.GC_SOFT.get();
         long now = System.currentTimeMillis();
-        if (usage >= Config.GC_CRITICAL.get() && now - lastGc > GC_COOLDOWN_MS) {
+        if (usage < Config.GC_CRITICAL.get()) {
+            highSince = 0L;
+            return;
+        }
+        if (highSince == 0L) highSince = now;
+        if (now - highSince >= SUSTAINED_MS && now - lastGc > cooldown) {
             lastGc = now;
+            highSince = 0L;
             AndroidOptMod.LOGGER.warn("Heap at {}%, forcing GC", usage);
             System.gc();
+            cooldown = Math.min(cooldown * 2, MAX_COOLDOWN_MS);
         }
     }
 }

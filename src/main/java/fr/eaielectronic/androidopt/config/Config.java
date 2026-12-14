@@ -25,6 +25,8 @@ public final class Config {
     public static final ModConfigSpec.BooleanValue UPLOAD_THROTTLE;
     public static final ModConfigSpec.IntValue UPLOADS_PER_FRAME;
     public static final ModConfigSpec.BooleanValue AFFINITY;
+    public static final ModConfigSpec.IntValue ANIMATION_BLEND;
+    public static final ModConfigSpec.IntValue AMBIENT_TICKS;
 
     public static final ModConfigSpec.BooleanValue WATCHDOG;
     public static final ModConfigSpec.IntValue GC_SOFT;
@@ -34,6 +36,10 @@ public final class Config {
     public static final ModConfigSpec.BooleanValue BUFFER_LIMIT;
     public static final ModConfigSpec.IntValue SECTION_BUFFERS;
     public static final ModConfigSpec.BooleanValue MENU_EVICT;
+    public static final ModConfigSpec.BooleanValue JAR_DEDUPE;
+    public static final ModConfigSpec.BooleanValue TRIM_SCAN;
+    public static final ModConfigSpec.BooleanValue FREEZE_TEXTURES;
+    public static final ModConfigSpec.BooleanValue JEI_LIGHT_SEARCH;
 
     public static final ModConfigSpec.BooleanValue GOGGLE_CULL;
     public static final ModConfigSpec.IntValue GOGGLE_RANGE;
@@ -41,6 +47,7 @@ public final class Config {
 
     public static final ModConfigSpec.BooleanValue AMBIENT_OFF;
     public static final ModConfigSpec.BooleanValue SABLE_FIX;
+    public static final ModConfigSpec.BooleanValue COBBLEMON_LAZY;
 
     public static final ModConfigSpec.BooleanValue THERMAL;
     public static final ModConfigSpec.IntValue HEAT_WARN;
@@ -53,12 +60,17 @@ public final class Config {
     public static final ModConfigSpec.BooleanValue HUD_LOAD;
     public static final ModConfigSpec.BooleanValue HUD_CHIP;
     public static final ModConfigSpec.BooleanValue HUD_FREEZE;
+    public static final ModConfigSpec.BooleanValue HUD_FRAME;
+    public static final ModConfigSpec.BooleanValue HUD_DISCREET;
     public static final ModConfigSpec.BooleanValue FREEZE_MONITOR;
+    public static final ModConfigSpec.ConfigValue<String> HUD_CORNER;
+    public static final ModConfigSpec.IntValue HUD_OFFSET;
 
     public static final ModConfigSpec.BooleanValue UPDATE_CHECK;
     public static final ModConfigSpec.ConfigValue<String> IGNORED_VERSION;
     public static final ModConfigSpec.BooleanValue VERBOSE;
 
+    public static final java.util.List<String> CORNERS = java.util.List.of("top_left", "top_right", "bottom_left", "bottom_right");
     public static final ModConfigSpec SPEC;
 
     static {
@@ -86,6 +98,8 @@ public final class Config {
         UPLOAD_THROTTLE = B.define("uploadThrottle", true);
         UPLOADS_PER_FRAME = B.defineInRange("uploadsPerFrame", 4, 1, 16);
         AFFINITY = B.define("bigCoreAffinity", true);
+        AMBIENT_TICKS = B.comment("Ticks between ambient block effects, 1 = vanilla").defineInRange("ambientTicks", 2, 1, 4);
+        ANIMATION_BLEND = B.comment("Ticks between animated texture blends, 0 = no blending").defineInRange("animationBlendTicks", 2, 0, 8);
         B.pop();
 
         B.push("memory");
@@ -97,6 +111,10 @@ public final class Config {
         BUFFER_LIMIT = B.define("bufferLimit", true);
         SECTION_BUFFERS = B.defineInRange("sectionBuffers", 4, 2, 8);
         MENU_EVICT = B.define("menuEvict", true);
+        JAR_DEDUPE = B.comment("Drop duplicate nested jar copies").define("jarDedupe", true);
+        TRIM_SCAN = B.comment("Drop mod scan data after loading").define("trimScanData", true);
+        FREEZE_TEXTURES = B.comment("Compress sprite pixels after upload, needs a restart").define("freezeTextures", true);
+        JEI_LIGHT_SEARCH = B.comment("Turn off JEI tooltip search").define("jeiLightSearch", true);
         B.pop();
 
         B.push("create");
@@ -108,6 +126,7 @@ public final class Config {
         B.push("world");
         AMBIENT_OFF = B.define("ambientOff", true);
         SABLE_FIX = B.define("sableFix", true);
+        COBBLEMON_LAZY = B.comment("Load Cobblemon models and animations on first use, needs a restart").define("cobblemonLazy", true);
         B.pop();
 
         B.push("thermal");
@@ -117,14 +136,18 @@ public final class Config {
         B.pop();
 
         B.push("hud");
-        SHOW_HUD = B.define("show", true);
+        SHOW_HUD = B.comment("Toggled by the HUD key").define("show", false);
         HUD_FPS = B.define("fps", true);
         HUD_RAM = B.define("ram", true);
         HUD_HEAT = B.define("heat", true);
         HUD_LOAD = B.define("load", true);
         HUD_CHIP = B.define("chip", false);
         HUD_FREEZE = B.define("freezes", false);
+        HUD_FRAME = B.comment("World render time per frame").define("frameTime", true);
+        HUD_DISCREET = B.comment("Small text without background").define("discreet", true);
         FREEZE_MONITOR = B.define("freezeMonitor", true);
+        HUD_CORNER = B.define("corner", "bottom_right", o -> o instanceof String c && CORNERS.contains(c));
+        HUD_OFFSET = B.comment("Pixels away from the corner").defineInRange("offset", 0, 0, 200);
         B.pop();
 
         B.push("misc");
