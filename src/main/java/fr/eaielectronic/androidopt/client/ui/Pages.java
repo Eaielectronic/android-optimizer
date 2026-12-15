@@ -48,6 +48,7 @@ final class Pages {
     private static Tab memory() {
         return new Tab("memory", List.of(
             toggle("watchdog", Config.WATCHDOG),
+            toggle("force_gc", Config.FORCE_GC),
             slider("gc_soft", Config.GC_SOFT, 50, 95),
             slider("gc_critical", Config.GC_CRITICAL, 70, 99),
             slider("gc_interval", Config.GC_INTERVAL, 20, 1200),

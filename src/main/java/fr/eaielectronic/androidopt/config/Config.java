@@ -29,6 +29,7 @@ public final class Config {
     public static final ModConfigSpec.IntValue AMBIENT_TICKS;
 
     public static final ModConfigSpec.BooleanValue WATCHDOG;
+    public static final ModConfigSpec.BooleanValue FORCE_GC;
     public static final ModConfigSpec.IntValue GC_SOFT;
     public static final ModConfigSpec.IntValue GC_CRITICAL;
     public static final ModConfigSpec.IntValue GC_INTERVAL;
@@ -104,6 +105,7 @@ public final class Config {
 
         B.push("memory");
         WATCHDOG = B.define("watchdog", true);
+        FORCE_GC = B.comment("Force a full GC when the heap stays critical, causes long pauses").define("forceGc", false);
         GC_SOFT = B.defineInRange("softPercent", 80, 50, 95);
         GC_CRITICAL = B.defineInRange("criticalPercent", 92, 70, 99);
         GC_INTERVAL = B.comment("Ticks between checks").defineInRange("checkTicks", 100, 20, 1200);

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1
+- Fixed stutters: the memory watchdog no longer forces full GC by default. Each forced GC could freeze the game for seconds.
+- New option "Force memory cleanup" (off by default), only for games that crash from lack of memory.
+- Tip: with big modpacks, give the game enough heap (about 2 GB for 70 mods). A heap that is too tight causes full GC pauses.
+
 ## 1.2.0
 - Big modpacks fit in less RAM: tested with 70 mods in multiplayer at 1.2 GB heap (0.94 GB live, about 2.9 GB total).
 - Drops duplicate copies of jars nested in other mods (about 140 MB).

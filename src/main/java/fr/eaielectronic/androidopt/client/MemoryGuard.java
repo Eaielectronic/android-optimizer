@@ -40,7 +40,7 @@ public final class MemoryGuard {
         int usage = usagePercent();
         pressure = usage >= Config.GC_SOFT.get();
         long now = System.currentTimeMillis();
-        if (usage < Config.GC_CRITICAL.get()) {
+        if (!Config.FORCE_GC.get() || usage < Config.GC_CRITICAL.get()) {
             highSince = 0L;
             return;
         }
